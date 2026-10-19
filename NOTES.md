@@ -10,3 +10,7 @@ API : 0
 affichera une autre classe que `org.mariadb.jdbc.Connection`, une classe fournie par le pool (Hikari).
 Avec un pool, `close()` doit rendre la connexion pour qu'elle soit réutilisée, et non la
 fermer. Le pool doit donc me prêter un objet qui enveloppe la vraie connexion.
+**Observation :** la classe affichée est `com.zaxxer.hikari.pool.HikariProxyConnection`.
+**Explication de l'écart :** ma prédiction était juste : le pool ne me prête pas la vraie connexion
+`org.mariadb.jdbc.Connection`, mais un proxy qui intercepte `close()` pour rendre la connexion au pool au lieu de la fermer,
+ce qui permet de la réutiliser.

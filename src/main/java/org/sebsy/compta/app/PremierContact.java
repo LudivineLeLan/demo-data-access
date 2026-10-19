@@ -1,20 +1,16 @@
 package org.sebsy.compta.app;
 
-import org.sebsy.compta.infra.Env;
+import org.sebsy.compta.infra.Db;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
 public class PremierContact {
     public static void main(String[] args) throws SQLException {
-        String url = Env.required("DB_URL");
-        String user = Env.required("DB_USER");
-        String password = Env.required("DB_PASSWORD");
 
-        try (Connection cnx = DriverManager.getConnection(url, user, password);
+        try (Connection cnx = Db.dataSource().getConnection();
              Statement st = cnx.createStatement();
              ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM fournisseur")) {
 
@@ -33,5 +29,7 @@ public class PremierContact {
                 }
             }
         }
+
+        Db.close();
     }
 }
