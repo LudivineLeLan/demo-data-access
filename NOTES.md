@@ -24,3 +24,14 @@ ce qui permet de la réutiliser.
 | 2         | 13607.575                    | 45.291                       |
 | 3         | 13411.034                    | 46.599                       |
 
+
+## Question 9 : Connexion impossible
+
+**Prédiction (avant de lancer) :** je pense que `PremierContact` va échouer rapidement, car le conteneur MariaDB sera arrêté et la base `compta` ne sera plus accessible. Le délai dépendra du timeout de connexion configuré et du fait que le serveur soit immédiatement injoignable ou non.
+**Observation :** le programme échoue pendant l'initialisation du pool HikariCP. Le pilote MariaDB reçoit un refus de connexion (`Connection refused`). Le délai observé est d'environ 2 seconde(s).
+**Exception :**
+`java.lang.ExceptionInInitializerError`
+**Caused by :**
+`Caused by: com.zaxxer.hikari.pool.HikariPool$PoolInitializationException: Failed to initialize pool: Socket fail to connect to localhost. Connection refused: getsockopt`
+`Caused by: java.sql.SQLNonTransientConnectionException: Socket fail to connect to localhost. Connection refused: getsockopt`
+**Explication :** le pool HikariCP est initialisé lors du chargement de la classe `Db`. Il tente d'établir une connexion à MariaDB. Comme le conteneur est arrêté, le pilote reçoit immédiatement un refus de connexion. L'initialisation du pool échoue et Java remonte une `ExceptionInInitializerError`.
