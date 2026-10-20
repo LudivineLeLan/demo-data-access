@@ -35,3 +35,14 @@ ce qui permet de la réutiliser.
 `Caused by: com.zaxxer.hikari.pool.HikariPool$PoolInitializationException: Failed to initialize pool: Socket fail to connect to localhost. Connection refused: getsockopt`
 `Caused by: java.sql.SQLNonTransientConnectionException: Socket fail to connect to localhost. Connection refused: getsockopt`
 **Explication :** le pool HikariCP est initialisé lors du chargement de la classe `Db`. Il tente d'établir une connexion à MariaDB. Comme le conteneur est arrêté, le pilote reçoit immédiatement un refus de connexion. L'initialisation du pool échoue et Java remonte une `ExceptionInInitializerError`.
+
+
+
+## Question 10 : Variable d'environnement absente
+
+**Observation :** le programme échoue avec une `ExceptionInInitializerError`. La cause est une `IllegalStateException` indiquant que la variable d'environnement `DB_PASSWORD` est absente.
+**Exception :**
+`java.lang.ExceptionInInitializerError`
+**Caused by :**
+`Caused by: java.lang.IllegalStateException: Variable d'environnement DB_PASSWORD absente.`
+**Explication :** la méthode `Env.required("DB_PASSWORD")` vérifie la présence de la variable d'environnement. Comme elle est absente, elle lève une `IllegalStateException` avant toute tentative de connexion à la base de données. L'erreur survient pendant l'initialisation de la classe `Db`, ce qui entraîne une `ExceptionInInitializerError`. Le message indique quelle variable doit être ajoutée à la configuration d'exécution de l'IDE.
