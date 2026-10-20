@@ -46,3 +46,10 @@ ce qui permet de la réutiliser.
 **Caused by :**
 `Caused by: java.lang.IllegalStateException: Variable d'environnement DB_PASSWORD absente.`
 **Explication :** la méthode `Env.required("DB_PASSWORD")` vérifie la présence de la variable d'environnement. Comme elle est absente, elle lève une `IllegalStateException` avant toute tentative de connexion à la base de données. L'erreur survient pendant l'initialisation de la classe `Db`, ce qui entraîne une `ExceptionInInitializerError`. Le message indique quelle variable doit être ajoutée à la configuration d'exécution de l'IDE.
+
+
+
+## Pour aller plus loin : `mariadb` vs `postgresql`
+
+**Observation :** le programme échoue pendant l'initialisation du pool HikariCP avec une `ExceptionInInitializerError`. La cause est une `SQLException` indiquant `No suitable driver`.
+**Explication :** le projet contient le pilote JDBC de MariaDB, mais pas celui de PostgreSQL. JDBC ne trouve donc aucun pilote capable de gérer l'URL fournie. Pour se connecter à PostgreSQL, il faudrait ajouter la dépendance Maven correspondant à son pilote JDBC et utiliser une URL PostgreSQL correcte.
