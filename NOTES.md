@@ -14,3 +14,13 @@ fermer. Le pool doit donc me prêter un objet qui enveloppe la vraie connexion.
 **Explication de l'écart :** ma prédiction était juste : le pool ne me prête pas la vraie connexion
 `org.mariadb.jdbc.Connection`, mais un proxy qui intercepte `close()` pour rendre la connexion au pool au lieu de la fermer,
 ce qui permet de la réutiliser.
+
+
+## Question 8 : Mesure des connexions
+
+| Lancement | DriverManager (µs/connexion) | Pool HikariCP (µs/connexion) |
+|-----------|-----------------------------:|-----------------------------:|
+| 1         | 15026.194                    | 41.156                       |
+| 2         | 13607.575                    | 45.291                       |
+| 3         | 13411.034                    | 46.599                       |
+
