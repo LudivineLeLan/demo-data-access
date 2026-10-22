@@ -75,3 +75,6 @@ Délai : Optional.empty
 ## Question 9 : Le piège du null (suite)
 Pour le bon 7, delai vaut NULL, ce qui signifie que le délai n’est pas connu, car getInt le transforme en 0, qui peut être interprété comme une livraison en zéro jour. 
 C’est un bug de livraison parce que cette confusion peut fausser le traitement du bon.
+
+## Question 11 : Identifiant généré
+Lors de mon premier lancement réussi de `EssaiFournisseurs`, `creer` a renvoyé l'identifiant 6.

@@ -14,7 +14,7 @@ public class FournisseurDaoJdbc {
     private static final String SELECT_COLUMNS =
             "SELECT id, nom, rue, code_postal, ville FROM fournisseur";
 
-    public List<Fournisseur> toutes() throws SQLException {
+    public List<Fournisseur> findAll() throws SQLException {
         List<Fournisseur> fournisseurs = new ArrayList<>();
         try (Connection cnx = Db.dataSource().getConnection();
              PreparedStatement statement = cnx.prepareStatement(SELECT_COLUMNS);
@@ -26,7 +26,7 @@ public class FournisseurDaoJdbc {
         return fournisseurs;
     }
 
-    public Optional<Fournisseur> parId(long id) throws SQLException {
+    public Optional<Fournisseur> findById(long id) throws SQLException {
         Fournisseur fournisseur = null;
         String sql = SELECT_COLUMNS + " WHERE id = ?";
         try (Connection cnx = Db.dataSource().getConnection();
@@ -41,7 +41,7 @@ public class FournisseurDaoJdbc {
         return Optional.ofNullable(fournisseur);
     }
 
-    public Optional<Fournisseur> parNom(String nom) throws SQLException {
+    public Optional<Fournisseur> byName(String nom) throws SQLException {
         Fournisseur fournisseur = null;
         String sql = SELECT_COLUMNS + " WHERE nom = ?";
         try (Connection cnx = Db.dataSource().getConnection();
@@ -56,7 +56,7 @@ public class FournisseurDaoJdbc {
         return Optional.ofNullable(fournisseur);
     }
 
-    public List<Fournisseur> parVille(String ville) throws SQLException {
+    public List<Fournisseur> byVille(String ville) throws SQLException {
         List<Fournisseur> fournisseurs = new ArrayList<>();
         String sql = SELECT_COLUMNS + " WHERE ville = ?";
         try (Connection cnx = Db.dataSource().getConnection();
@@ -71,7 +71,7 @@ public class FournisseurDaoJdbc {
         return fournisseurs;
     }
 
-    public List<Fournisseur> parCodePostal(String codePostal) throws SQLException {
+    public List<Fournisseur> byCodePostal(String codePostal) throws SQLException {
         List<Fournisseur> fournisseurs = new ArrayList<>();
         String sql = SELECT_COLUMNS + " WHERE code_postal = ?";
         try (Connection cnx = Db.dataSource().getConnection();
