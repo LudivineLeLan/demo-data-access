@@ -27,9 +27,14 @@ public final class Db {
     }
 
 
-    public static DataSource getDataSource() {
+    public static DataSource dataSource() {
         return DATA_SOURCE;
     }
+
+    public static DataSource getDataSource() {
+        return dataSource();
+    }
+
     public static void close(){
         DATA_SOURCE.close();
     }
