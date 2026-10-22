@@ -78,3 +78,6 @@ C’est un bug de livraison parce que cette confusion peut fausser le traitement
 
 ## Question 11 : Identifiant généré
 Lors de mon premier lancement réussi de `EssaiFournisseurs`, `creer` a renvoyé l'identifiant 6.
+
+## Question 12: L'injection
+**Observation**: la variante concaténée a renvoyé les 5 fournisseurs, tandis que byName avec PreparedStatement n’a trouvé aucun nom correspondant. La première a interprété l’entrée comme une condition SQL ; la seconde l’a traitée comme une simple valeur.

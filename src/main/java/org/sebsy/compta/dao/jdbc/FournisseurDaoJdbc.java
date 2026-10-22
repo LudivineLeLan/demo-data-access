@@ -96,9 +96,10 @@ public class FournisseurDaoJdbc {
         return new Fournisseur(id, nom, adresse);
     }
 
-   public Fournisseur creer(Fournisseur f) throws SQLException {
+    public Fournisseur creer(Fournisseur f) throws SQLException {
         String sql = """
-            INSERT INTO fournisseur (nom, rue, code_postal, ville)
+            
+                INSERT INTO fournisseur (nom, rue, code_postal, ville)
             VALUES (?, ?, ?, ?)
             """;
 
@@ -139,4 +140,5 @@ public class FournisseurDaoJdbc {
             return ps.executeUpdate() > 0;
         }
     }
-}
+    }
+
