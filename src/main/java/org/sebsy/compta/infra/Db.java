@@ -27,7 +27,7 @@ public final class Db {
     }
 
 
-    public static DataSource getdataSource() {
+    public static DataSource getDataSource() {
         return DATA_SOURCE;
     }
     public static void close(){

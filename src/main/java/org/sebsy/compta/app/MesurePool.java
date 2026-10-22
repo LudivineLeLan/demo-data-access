@@ -16,7 +16,7 @@ public class MesurePool {
         String password = Env.required("DB_PASSWORD");
 
         // Démarre le pool AVANT le chronomètre
-        try (Connection cnx = org.sebsy.compta.infra.Db.getdataSource().getConnection()) {
+        try (Connection cnx = org.sebsy.compta.infra.Db.getDataSource().getConnection()) {
         }
 
         long debut = System.nanoTime();
@@ -29,7 +29,7 @@ public class MesurePool {
 
         debut = System.nanoTime();
         for (int i = 0; i < NB; i++) {
-            try (Connection cnx = org.sebsy.compta.infra.Db.getdataSource().getConnection()) {
+            try (Connection cnx = org.sebsy.compta.infra.Db.getDataSource().getConnection()) {
                 // emprunt + restitution
             }
         }

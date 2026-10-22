@@ -1,3 +1,5 @@
+TP 01
+
 ## Question 2 : Combien de dépendances concernent JDBC ? Combien concernent l'**API**
 JDBC (`java.sql`) ?
 JDBC : 2 (Maria DB et Hikari)
@@ -53,3 +55,9 @@ ce qui permet de la réutiliser.
 
 **Observation :** le programme échoue pendant l'initialisation du pool HikariCP avec une `ExceptionInInitializerError`. La cause est une `SQLException` indiquant `No suitable driver`.
 **Explication :** le projet contient le pilote JDBC de MariaDB, mais pas celui de PostgreSQL. JDBC ne trouve donc aucun pilote capable de gérer l'URL fournie. Pour se connecter à PostgreSQL, il faudrait ajouter la dépendance Maven correspondant à son pilote JDBC et utiliser une URL PostgreSQL correcte.
+
+TP 02
+
+## Question 1 : Modèle fourni 
+Le constructeur de `Fournisseur` sans identifiant sert à créer un fournisseur qui n’est pas encore enregistré en base. 
+Son identifiant est un `Long` plutôt qu’un `long` parce qu’il peut être `null` tant que la base ne lui a pas attribué d’identifiant.

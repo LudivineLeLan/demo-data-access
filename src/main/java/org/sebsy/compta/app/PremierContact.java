@@ -1,35 +1,23 @@
 package org.sebsy.compta.app;
 
-import org.sebsy.compta.infra.Db;
+import org.sebsy.compta.dal.FournisseurDAO;
+import org.sebsy.compta.dal.jdbc.FournisseurDAOJDBC;
+import org.sebsy.compta.domain.Fournisseur;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.List;
 
 public class PremierContact {
-    public static void main(String[] args) throws SQLException {
+    private static final Logger LOGGER = LoggerFactory.getLogger(PremierContact.class);
 
-        try (Connection cnx = Db.getdataSource().getConnection();
-             Statement st = cnx.createStatement();
-             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM fournisseur")) {
-
-            System.out.println("Classe de la connexion : " + cnx.getClass().getName());
-
-            rs.next();
-            System.out.println("Nombre de fournisseurs : " + rs.getInt(1));
-
-            // Liste des fournisseurs : nouvelle requête, donc nouveau Statement
-            try (Statement st2 = cnx.createStatement();
-                 ResultSet rs2 = st2.executeQuery("SELECT id, nom, ville FROM fournisseur")) {
-                while (rs2.next()) {
-                    System.out.println(rs2.getInt("id") + " | "
-                            + rs2.getString("nom") + " | "
-                            + rs2.getString("ville"));
-                }
-            }
+    public static void main(String[] args) {
+        FournisseurDAO dao = new FournisseurDAOJDBC();
+        try {
+            List<Fournisseur> listeDesFournisseurs = dao.findAll();
+            listeDesFournisseurs.forEach(System.out::println);
+        } catch (java.sql.SQLException e) {
+            LOGGER.error("Impossible de récupérer les fournisseurs.", e);
         }
-
-        Db.close();
     }
 }
