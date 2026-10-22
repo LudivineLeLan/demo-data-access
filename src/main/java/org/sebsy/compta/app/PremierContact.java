@@ -10,7 +10,7 @@ import java.sql.Statement;
 public class PremierContact {
     public static void main(String[] args) throws SQLException {
 
-        try (Connection cnx = Db.dataSource().getConnection();
+        try (Connection cnx = Db.getdataSource().getConnection();
              Statement st = cnx.createStatement();
              ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM fournisseur")) {
 

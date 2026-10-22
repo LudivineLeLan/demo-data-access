@@ -7,12 +7,10 @@ import javax.sql.DataSource;
 
 public final class Db {
 
-    private static final HikariDataSource DATA_SOURCE = creer();
+    private static final HikariDataSource DATA_SOURCE;
 
-    private Db() {
-    }
-
-    private static HikariDataSource creer() {
+    //bloc d'initialisation static, s'éxécute au moment du chargement
+    static {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl(Env.required("DB_URL"));
         config.setUsername(Env.required("DB_USER"));
@@ -21,14 +19,18 @@ public final class Db {
         config.setMaximumPoolSize(5);
         config.setConnectionTimeout(3_000);
         config.setLeakDetectionThreshold(20_000);
-        return new HikariDataSource(config);
+
+        DATA_SOURCE = new HikariDataSource(config);// une fois au démarrage
     }
 
-    public static DataSource dataSource() {
+    private Db() {
+    }
+
+
+    public static DataSource getdataSource() {
         return DATA_SOURCE;
     }
-
-    public static void close() {
+    public static void close(){
         DATA_SOURCE.close();
     }
 }

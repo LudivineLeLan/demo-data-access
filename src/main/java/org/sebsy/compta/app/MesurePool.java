@@ -1,6 +1,5 @@
 package org.sebsy.compta.app;
 
-import org.sebsy.compta.infra.Db;
 import org.sebsy.compta.infra.Env;
 
 import java.sql.Connection;
@@ -17,7 +16,7 @@ public class MesurePool {
         String password = Env.required("DB_PASSWORD");
 
         // Démarre le pool AVANT le chronomètre
-        try (Connection cnx = Db.dataSource().getConnection()) {
+        try (Connection cnx = org.sebsy.compta.infra.Db.getdataSource().getConnection()) {
         }
 
         long debut = System.nanoTime();
@@ -30,7 +29,7 @@ public class MesurePool {
 
         debut = System.nanoTime();
         for (int i = 0; i < NB; i++) {
-            try (Connection cnx = Db.dataSource().getConnection()) {
+            try (Connection cnx = org.sebsy.compta.infra.Db.getdataSource().getConnection()) {
                 // emprunt + restitution
             }
         }
@@ -39,6 +38,6 @@ public class MesurePool {
         System.out.println("DriverManager : " + dureeDriverManager / NB / 1000.0 + " µs par connexion");
         System.out.println("Pool          : " + dureePool / NB / 1000.0 + " µs par connexion");
 
-        Db.close();
+        org.sebsy.compta.infra.Db.close();
     }
 }
