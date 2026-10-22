@@ -61,3 +61,6 @@ TP 02
 ## Question 1 : Modèle fourni 
 Le constructeur de `Fournisseur` sans identifiant sert à créer un fournisseur qui n’est pas encore enregistré en base. 
 Son identifiant est un `Long` plutôt qu’un `long` parce qu’il peut être `null` tant que la base ne lui a pas attribué d’identifiant.
+
+## Question 5 : Les écritures
+**Observation** : Sans Statement.RETURN_GENERATED_KEYS, getGeneratedKeys() lève une SQLException indiquant que la requête n’a pas été préparée pour retourner les clés générées.
