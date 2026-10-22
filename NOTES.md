@@ -64,3 +64,14 @@ Son identifiant est un `Long` plutôt qu’un `long` parce qu’il peut être `n
 
 ## Question 5 : Les écritures
 **Observation** : Sans Statement.RETURN_GENERATED_KEYS, getGeneratedKeys() lève une SQLException indiquant que la requête n’a pas été préparée pour retourner les clés générées.
+
+## Question 8 : Le piège du null 
+**Prédiction** : getInt("délai") retourne 0 même si la valeur est NULL en base de données, alors que getObject("délai", Integer.class) retourne null.
+**Observation** :
+getInt : 0
+getObject : null
+Délai : Optional.empty
+
+## Question 9 : Le piège du null (suite)
+Pour le bon 7, delai vaut NULL, ce qui signifie que le délai n’est pas connu, car getInt le transforme en 0, qui peut être interprété comme une livraison en zéro jour. 
+C’est un bug de livraison parce que cette confusion peut fausser le traitement du bon.
