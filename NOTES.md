@@ -89,3 +89,6 @@ TP 05
 [INFO] org.sebsy:demo-data-access:jar:1.0.0-SNAPSHOT
 [INFO] \- org.hibernate.orm:hibernate-core:jar:7.4.11.Final:compile
 [INFO]    \- jakarta.persistence:jakarta.persistence-api:jar:3.2.0:compile
+
+## Question 4 : La première entité
+L'erreur s'affichant est "Schema validation: missing table [Fournisseur]".

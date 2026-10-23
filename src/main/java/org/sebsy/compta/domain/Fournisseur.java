@@ -1,5 +1,7 @@
 package org.sebsy.compta.domain;
 
+import jakarta.persistence.*;
+
 import java.util.Objects;
 
 /**
@@ -10,10 +12,15 @@ import java.util.Objects;
  * and the identifier is a {@code Long} (an unsaved supplier has none, which a {@code long}
  * cannot express).
  */
+@Entity
+@Table(name = "fournisseur")
 public class Fournisseur {
-
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, length = 60, unique = true)
     private String nom;
+    @Embedded
     private Adresse adresse;
 
     protected Fournisseur() {
@@ -26,6 +33,7 @@ public class Fournisseur {
     }
 
     /** A supplier read from the database, identifier known. */
+
     public Fournisseur(Long id, String nom, Adresse adresse) {
         this(nom, adresse);
         this.id = id;
@@ -50,7 +58,6 @@ public class Fournisseur {
     public void setAdresse(Adresse adresse) {
         this.adresse = Objects.requireNonNull(adresse);
     }
-
     /**
      * Identity on {@code nom}: UNIQUE NOT NULL in the table, so a stable business key. The
      * generated id would change the hash code on insertion and lose the object in a HashSet.
