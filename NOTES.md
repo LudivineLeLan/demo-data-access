@@ -92,3 +92,6 @@ TP 05
 
 ## Question 4 : La première entité
 L'erreur s'affichant est "Schema validation: missing table [Fournisseur]".
+
+## Question 6 : La première entité (suite)
+La correction se fait chez le propriétaire parce que c’est Fournisseur qui détermine comment les propriétés de l’objet incorporé Adresse sont mappées aux colonnes de sa table.
