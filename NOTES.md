@@ -112,3 +112,7 @@ WARN  o.m.j.m.server.ErrorPacket - Error: 1142-42000: ALTER command denied to us
 
 ## Question 11 : Les portées
 **Observation**: Le contexte de persistance est l’ensemble des entités gérées par une session Hibernate, qui garantit une seule instance par entité et identifiant dans ce contexte. Ici, il dure le temps d’une transaction, puisque chaque appel à callInTransaction ouvre sa propre session, ensuite fermée.
+
+## Pour aller plus loin : 
+**Observation **: java.lang.IllegalArgumentException: Unknown entity type 'org.sebsy.compta.domain.Fournisseur'
+"validate ne l’a pas signalée parce que Fournisseur avait été retiré de managedClasses : Hibernate ne la considère alors pas comme une entité de cette unité et ne vérifie pas son mapping."
