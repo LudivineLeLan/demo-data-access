@@ -95,3 +95,17 @@ L'erreur s'affichant est "Schema validation: missing table [Fournisseur]".
 
 ## Question 6 : La première entité (suite)
 La correction se fait chez le propriétaire parce que c’est Fournisseur qui détermine comment les propriétés de l’objet incorporé Adresse sont mappées aux colonnes de sa table.
+
+## Question 7 : validate
+validate vérifie que le schéma correspond aux entités connues de l’unité de persistance : tables, colonnes et types, entre autres.
+**Observation**: 
+- "DEBUG org.hibernate.SQL - select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+Fournisseur[id=4, nom=Quincaillerie du Maine, ville=Le Mans]
+false"
+- Avec String id "Schema validation: wrong column type encountered in column [id] in table [article]; found [bigint (Types#BIGINT)], but expecting [varchar(255) (Types#VARCHAR)]"
+- Avec table name = fournisseurs "Caused by: org.hibernate.tool.schema.spi.SchemaManagementException: Schema validation: wrong column type encountered in column [id] in table [article]; found [bigint (Types#BIGINT)], but expecting [varchar(255) (Types#VARCHAR)]"
+
+## Question 9 : validate/update
+**Observation**: Hibernate a tenté des ALTER TABLE, MariaDB les a refusés faute de droit ALTER, mais l’application a quand même démarré et lu le fournisseur 4. Cela montre que les droits limités du compte app ont protégé le schéma ; avec un compte ayant le droit ALTER, ces modifications auraient pu être appliquées.
+DEBUG org.hibernate.SQL - alter table if exists fournisseur modify column rue varchar(255)
+WARN  o.m.j.m.server.ErrorPacket - Error: 1142-42000: ALTER command denied to user 'app'@'172.18.0.1' for table `compta`.`fournisseur`

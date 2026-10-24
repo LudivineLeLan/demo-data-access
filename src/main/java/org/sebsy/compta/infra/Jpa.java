@@ -4,6 +4,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.jpa.HibernatePersistenceConfiguration;
 import org.hibernate.tool.schema.Action;
 import org.sebsy.compta.domain.Fournisseur;
+import org.sebsy.compta.essai.ArticleCourt;
 
 public final class Jpa {
 
