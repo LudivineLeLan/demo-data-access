@@ -109,3 +109,6 @@ false"
 **Observation**: Hibernate a tenté des ALTER TABLE, MariaDB les a refusés faute de droit ALTER, mais l’application a quand même démarré et lu le fournisseur 4. Cela montre que les droits limités du compte app ont protégé le schéma ; avec un compte ayant le droit ALTER, ces modifications auraient pu être appliquées.
 DEBUG org.hibernate.SQL - alter table if exists fournisseur modify column rue varchar(255)
 WARN  o.m.j.m.server.ErrorPacket - Error: 1142-42000: ALTER command denied to user 'app'@'172.18.0.1' for table `compta`.`fournisseur`
+
+## Question 11 : Les portées
+**Observation**: Le contexte de persistance est l’ensemble des entités gérées par une session Hibernate, qui garantit une seule instance par entité et identifiant dans ce contexte. Ici, il dure le temps d’une transaction, puisque chaque appel à callInTransaction ouvre sa propre session, ensuite fermée.
