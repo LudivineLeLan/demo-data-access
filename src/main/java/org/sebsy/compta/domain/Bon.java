@@ -20,6 +20,7 @@ public class Bon {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
+
     private Statut statut;
 
     protected Bon() {
@@ -27,5 +28,15 @@ public class Bon {
 
     public int getNumero() {
         return numero;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Bon autre && numero == autre.getNumero();
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(numero);
     }
 }

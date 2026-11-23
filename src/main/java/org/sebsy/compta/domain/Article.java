@@ -34,6 +34,15 @@ public class Article {
     protected Article() {
     }
 
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Article autre && ref.equals(autre.getRef());
+    }
+
+    @Override
+    public int hashCode() {
+        return ref.hashCode();
+    }
     public Article(String ref, BigDecimal prix, String designation, boolean actif) {
         this.ref = Objects.requireNonNull(ref, "ref is mandatory");
         this.prix = Objects.requireNonNull(prix, "prix is mandatory");

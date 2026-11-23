@@ -145,3 +145,8 @@ Erreur affichée : "Caused by: org.hibernate.tool.schema.spi.SchemaManagementExc
 
 ## Question 9 : Objet-valeur
 Adresse est un objet-valeur car elle n'a pas d'identité propre et n'existe que via Fournisseur. Montant pourrait aussi être un @embeddable. 
+
+## Question 12 : Test
+Erreur : org.opentest4j.AssertionFailedError:
+expected: "org.sebsy.compta.domain.Article@fa02 (Article$HibernateProxy@151659dd)"
+but was: "org.sebsy.compta.domain.Article@fa02 (Article@77204651)"
