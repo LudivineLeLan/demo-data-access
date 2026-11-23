@@ -142,3 +142,6 @@ Erreur affichée : "Caused by: org.hibernate.tool.schema.spi.SchemaManagementExc
 - Ordinal de LIVRE : 2
 - Annule avant livre : Ordinal de LIVRE : 3
 - Statuts : ils restent dans l'ordre initial car stockés en base. Sinon, les cinq bons seraient indiqués comme annulés, car le statut LIVRE a été supprimé de l'énumération et remplacé par ANNULE.
+
+## Question 9 : Objet-valeur
+Adresse est un objet-valeur car elle n'a pas d'identité propre et n'existe que via Fournisseur. Montant pourrait aussi être un @embeddable. 
