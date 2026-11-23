@@ -131,3 +131,14 @@ L'annotation de prixTtc est "@jakarta.persistence.Transient", ce qui signifie qu
 Avec le champ prix en double et son annotation inchangée, Hibernate échoue au démarrage. La cause est :
 java.lang.IllegalArgumentException: scale has no meaning for SQL floating point types
 scale s’applique aux nombres décimaux, pas aux types flottants comme double.
+
+## Question 7 : Délai/Bon
+"main" org.hibernate.PropertyAccessException: Null value was assigned to a property [class org.sebsy.compta.domain.Bon.delai] of primitive type: 'org.sebsy.compta.domain.Bon.delai' (setter)"
+c’est le bon numéro 7 qui provoque l’erreur : son delai vaut NULL en base, et un int primitif ne peut pas représenter NULL.
+
+## Question 8 : Statut
+Erreur affichée : "Caused by: org.hibernate.tool.schema.spi.SchemaManagementException: Schema validation: wrong column type encountered in column [statut] in table [bon]; found [varchar (Types#VARCHAR)], but expecting [tinyint (Types#TINYINT)]"
+
+- Ordinal de LIVRE : 2
+- Annule avant livre : Ordinal de LIVRE : 3
+- Statuts : ils restent dans l'ordre initial car stockés en base. Sinon, les cinq bons seraient indiqués comme annulés, car le statut LIVRE a été supprimé de l'énumération et remplacé par ANNULE.
