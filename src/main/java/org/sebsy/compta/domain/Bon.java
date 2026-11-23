@@ -1,11 +1,23 @@
 package org.sebsy.compta.domain;
-
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "bon")
 public class Bon {
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_fou", nullable = false)
+    private Fournisseur fournisseur;
+
+    public Bon(int numero, LocalDateTime dateCommande, Fournisseur fournisseur) {
+        this.numero = numero;
+        this.dateCommande = dateCommande;
+        this.fournisseur = fournisseur;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

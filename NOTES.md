@@ -150,3 +150,22 @@ Adresse est un objet-valeur car elle n'a pas d'identité propre et n'existe que 
 Erreur : org.opentest4j.AssertionFailedError:
 expected: "org.sebsy.compta.domain.Article@fa02 (Article$HibernateProxy@151659dd)"
 but was: "org.sebsy.compta.domain.Article@fa02 (Article@77204651)"
+
+TP 08
+
+## Question 3 : Prédiction 
+En LAZY : find = 1 requête ; select a from Article a = 1 requête.
+Sans fetch (donc en EAGER, valeur par défaut de @ManyToOne) : find = 1 requête ; la requête JPQL = 4 requêtes prévues : 1 pour les articles et 3 pour leurs fournisseurs distincts.
+Mesures : LAZY : 1 requête pour find, 1 pour JPQL. EAGER : 1 pour find, 4 pour JPQL.
+
+select a1_0.id,a1_0.actif,a1_0.designation,a1_0.id_fou,a1_0.prix,a1_0.ref from article a1_0
+select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+
+## Question 4 : Lazy
+L’article 1 est chargé dans une transaction. Le type du fournisseur est org.sebsy.compta.domain.Fournisseur$HibernateProxy.
+getFournisseur().getId() renvoie 1 et déclenche 0 requête : l’identifiant est déjà connu par le proxy.
+getFournisseur().getNom() renvoie Française d'Imports et déclenche 1 requête : Hibernate charge alors le fournisseur.
+Après la fin de la transaction, appeler getNom() sur le fournisseur non chargé déclenche org.hibernate.LazyInitializationException :
+Could not initialize proxy [org.sebsy.compta.domain.Fournisseur#1] - no session
