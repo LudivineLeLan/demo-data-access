@@ -116,3 +116,18 @@ WARN  o.m.j.m.server.ErrorPacket - Error: 1142-42000: ALTER command denied to us
 ## Pour aller plus loin : 
 **Observation **: java.lang.IllegalArgumentException: Unknown entity type 'org.sebsy.compta.domain.Fournisseur'
 "validate ne l’a pas signalée parce que Fournisseur avait été retiré de managedClasses : Hibernate ne la considère alors pas comme une entité de cette unité et ne vérifie pas son mapping."
+
+TP 06
+## Question 2 : Transient
+L'annotation de prixTtc est "@jakarta.persistence.Transient", ce qui signifie que cette propriété n'est pas persistée en base de données. Elle est calculée à partir du prixHt et du taux de TVA, et n'a donc pas besoin d'être stockée.
+
+## Question 4 : EssaiMapping
+**Observation**:
+- L'article 1 affiche un prix TTC de `89.99`.
+- MariaDB renvoie : `Error: 1364-HY000: Field 'id_fou' doesn't have a default value`.
+- `validate` vérifie les colonnes mappées par l'entité, mais ne demande pas que toutes les colonnes de la table soient mappées. La colonne supplémentaire `id_fou` est obligatoire et sans valeur par défaut, l'INSERT ne le prend pas en compte et MariaDB le refuse.
+
+## Question 3 : Prix
+Avec le champ prix en double et son annotation inchangée, Hibernate échoue au démarrage. La cause est :
+java.lang.IllegalArgumentException: scale has no meaning for SQL floating point types
+scale s’applique aux nombres décimaux, pas aux types flottants comme double.

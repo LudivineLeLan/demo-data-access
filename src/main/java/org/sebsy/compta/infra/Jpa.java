@@ -3,14 +3,14 @@ package org.sebsy.compta.infra;
 import org.hibernate.SessionFactory;
 import org.hibernate.jpa.HibernatePersistenceConfiguration;
 import org.hibernate.tool.schema.Action;
+import org.sebsy.compta.domain.Article;
 import org.sebsy.compta.domain.Fournisseur;
-import org.sebsy.compta.essai.ArticleCourt;
 
 public final class Jpa {
 
     private static final SessionFactory FACTORY =
             new HibernatePersistenceConfiguration("compta")
-                    .managedClasses(Fournisseur.class)
+                    .managedClasses(Fournisseur.class, Article.class)
                     .jdbcUrl(Env.required("DB_URL"))
                     .jdbcCredentials(
                             Env.required("DB_USER"),
