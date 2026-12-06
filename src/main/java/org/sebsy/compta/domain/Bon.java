@@ -18,6 +18,14 @@ public class Bon {
         this.fournisseur = fournisseur;
     }
 
+    public Fournisseur getFournisseur() {
+        return fournisseur;
+    }
+
+    void setFournisseur(Fournisseur fournisseur) {
+        this.fournisseur = fournisseur;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
