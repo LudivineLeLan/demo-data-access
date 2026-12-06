@@ -2,6 +2,8 @@ package org.sebsy.compta.domain;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -27,6 +29,9 @@ public class Fournisseur {
     )
     private Adresse adresse;
 
+    @OneToMany(mappedBy = "fournisseur", fetch = FetchType.LAZY)
+    private List<Article> articles = new ArrayList<>();
+
     protected Fournisseur() {
     }
 
@@ -41,6 +46,12 @@ public class Fournisseur {
     public Fournisseur(Long id, String nom, Adresse adresse) {
         this(nom, adresse);
         this.id = id;
+    }
+
+    public void ajouterArticle(Article article) {
+        Objects.requireNonNull(article, "article is mandatory");
+        articles.add(article);
+        article.setFournisseur(this);
     }
 
     public Long getId() {
@@ -61,6 +72,10 @@ public class Fournisseur {
 
     public void setAdresse(Adresse adresse) {
         this.adresse = Objects.requireNonNull(adresse);
+    }
+
+    public List<Article> getArticles() {
+        return List.copyOf(articles);
     }
     /**
      * Identity on {@code nom}: UNIQUE NOT NULL in the table, so a stable business key. The

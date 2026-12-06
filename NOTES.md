@@ -59,11 +59,11 @@ ce qui permet de la réutiliser.
 TP 02
 
 ## Question 1 : Modèle fourni 
-Le constructeur de `Fournisseur` sans identifiant sert à créer un fournisseur qui n’est pas encore enregistré en base. 
-Son identifiant est un `Long` plutôt qu’un `long` parce qu’il peut être `null` tant que la base ne lui a pas attribué d’identifiant.
+Le constructeur de `Fournisseur` sans identifiant sert à créer un fournisseur qui n'est pas encore enregistré en base. 
+Son identifiant est un `Long` plutôt qu'un `long` parce qu'il peut être `null` tant que la base ne lui a pas attribué d'identifiant.
 
 ## Question 5 : Les écritures
-**Observation** : Sans Statement.RETURN_GENERATED_KEYS, getGeneratedKeys() lève une SQLException indiquant que la requête n’a pas été préparée pour retourner les clés générées.
+**Observation** : Sans Statement.RETURN_GENERATED_KEYS, getGeneratedKeys() lève une SQLException indiquant que la requête n'a pas été préparée pour retourner les clés générées.
 
 ## Question 8 : Le piège du null 
 **Prédiction** : getInt("délai") retourne 0 même si la valeur est NULL en base de données, alors que getObject("délai", Integer.class) retourne null.
@@ -73,14 +73,14 @@ getObject : null
 Délai : Optional.empty
 
 ## Question 9 : Le piège du null (suite)
-Pour le bon 7, delai vaut NULL, ce qui signifie que le délai n’est pas connu, car getInt le transforme en 0, qui peut être interprété comme une livraison en zéro jour. 
-C’est un bug de livraison parce que cette confusion peut fausser le traitement du bon.
+Pour le bon 7, delai vaut NULL, ce qui signifie que le délai n'est pas connu, car getInt le transforme en 0, qui peut être interprété comme une livraison en zéro jour. 
+C'est un bug de livraison parce que cette confusion peut fausser le traitement du bon.
 
 ## Question 11 : Identifiant généré
 Lors de mon premier lancement réussi de `EssaiFournisseurs`, `creer` a renvoyé l'identifiant 6.
 
 ## Question 12: L'injection
-**Observation**: la variante concaténée a renvoyé les 5 fournisseurs, tandis que byName avec PreparedStatement n’a trouvé aucun nom correspondant. La première a interprété l’entrée comme une condition SQL ; la seconde l’a traitée comme une simple valeur.
+**Observation**: la variante concaténée a renvoyé les 5 fournisseurs, tandis que byName avec PreparedStatement n'a trouvé aucun nom correspondant. La première a interprété l'entrée comme une condition SQL ; la seconde l'a traitée comme une simple valeur.
 
 TP 03
 
@@ -106,7 +106,7 @@ Cette requête charge les articles et leurs fournisseurs en une seule requête p
 Pour vérifier le nom dérivé erroné `...OrderByPriceAsc`, Hibernate doit échouer au démarrage avec une propriété inconnue `price` sur l'entité `Article`. La correction consiste à remettre `Prix` en `findByFournisseurIdOrderByPrixAsc`.
 
 
-### Étape 7 — Erreur `Price`
+### étape 7 — Erreur `Price`
 
 Après avoir remplacé `Prix` par `Price` dans `findByFournisseurIdOrderByPrixAsc`, puis avoir relancé l'application, la dernière ligne `Caused by` attendue est :
 
@@ -116,6 +116,79 @@ Caused by: org.springframework.data.mapping.PropertyReferenceException: No prope
 
 Elle indique que Spring Data dérive le nom de la propriété Java depuis le nom de méthode et ne trouve aucune propriété anglaise `price` sur `Article`. La propriété correcte du domaine est `prix`. Le nom original a donc été remis.
 
+TP 04
+
+## Question 6 — Six requêtes HTTP
+
+**Prédiction avant exécution** :
+
+| Requête | Code prédit | Cas obtenu attendu | Détail |
+|---|---:|---|---|
+| `GET /api/fournisseurs/3/articles` | `200` | Succès | Fournisseur 3 connu; articles renvoyés triés par prix. |
+| `GET /api/fournisseurs/99/articles` | `404` | Erreur | Fournisseur inconnu; `Introuvable` doit produire une réponse 404. |
+| `GET /api/articles/1` | `200` | Succès | Article 1 connu. |
+| `GET /api/articles?page=0&size=3&sort=prix,desc` | `200` | Succès | Page Spring Data demandée avec 3 articles. |
+| `POST /api/articles` avec le corps valide | `201` | Succès | Article créé; l'en-tête `Location` doit valoir `/api/articles/{id}`. |
+| `POST /api/articles` avec le corps invalide | `400` | Erreur | Validation Jakarta en échec sur la référence, la désignation, le prix ou le fournisseur. |
+
+**Observations après exécution** :
+
+| Requête | Code obtenu | Résultat |
+|---|---:|---|
+| `GET /api/fournisseurs/3/articles` | `200` | Liste triée D03, D01, D04 |
+| `GET /api/fournisseurs/99/articles` | `404` | JSON : `status`, `error: Not Found`, `path` |
+| `GET /api/articles/1` | `200` | `{"id":1,"ref":"A01","designation":"Perceuse P1","prix":74.99}` |
+| `GET /api/articles?page=0&size=3&sort=prix,desc` | `200` | Page de 3 éléments; `A03`, `A01`, `A04` |
+| `POST /api/articles` valide | `201` | `Location: /api/articles/13` lors de la mesure D09; D07 suit le même format |
+| `POST /api/articles` invalide | `400` | JSON `timestamp/status/error/path` |
+
+## Question 8 — Deuxième POST identique
+
+**Prédiction avant exécution** : le premier POST retourne `201`; le second doit être refusé avec `409 Conflict` si la réponse est générée avant l'écriture SQL par la vérification `existsByRef`. L'enregistrement `D07` existe déjà, donc MariaDB ne devrait pas recevoir d'INSERT dupliqué.
+
+**Observation** :
+- Code HTTP obtenu : `409 Conflict`.
+- Corps de la réponse : `{"status":409,"error":"Conflict","path":"/api/articles"}`.
+
+## Question 9 — Transformation du cas en conflit
+
+Avant toute écriture, `CatalogueService.creer` vérifie `ArticleRepository.existsByRef`. Si la référence existe déjà, il lève `Conflit`, annotée `@ResponseStatus(HttpStatus.CONFLICT)`, ce qui doit produire `409`.
+
+**Réponse obtenue après rejouer** : `HTTP/1.1 409` avec `{"status":409,"error":"Conflict","path":"/api/articles"}`. `Conflit` est levée avant `articles.save`, donc avant toute écriture en base.
+
+## Question 10 — Expérience Spring Data REST
+
+**Prédiction avant exécution** :
+- `GET /data/fournisseurs/3` doit répondre `200` et exposer le fournisseur avec ses liens HAL Spring Data REST.
+- `GET /api/articles/1` doit répondre `200` et rester limité à `ArticleDto`, sans exposer l'entité JPA.
+
+**Observation** :
+- `/data/fournisseurs/3` : `200`, `Content-Type: application/vnd.hal+json`; début : `_links`, `adresse`, puis `articles` et `nom`.
+- `/api/articles/1` : `200`, `Content-Type: application/json`; début : `{"id":1,"ref":"A01","designation":"Perceuse P1","prix":74.99}`.
+
+## Question 11 — Contenu exposé par Spring Data REST
+
+- `/data/fournisseurs/3` expose les liens HAL `_links/self/fournisseur`, l'adresse complète, la liste `articles`, les champs `nom`, ainsi que `ref`, `prix`, `designation`, `actif` et `prixTtc` sur chaque article.
+- `/api/articles/1` n'expose que `id`, `ref`, `designation` et `prix`, conformément à `ArticleDto`.
+- Les articles viennent de la collection JPA gérée par `Fournisseur.articles`, dont le fournisseur constitue le côté miroir.
+- Chaque article porte un lien `fournisseur` parce que sa relation `@ManyToOne` est traduite par HATEOAS en lien HAL vers `/data/fournisseurs/{id}`.
+- Aucun article ne porte `hibernateLazyInitializer` : cette propriété interne Hibernate n'est pas une propriété métier persistante et n'est pas incluse dans la représentation Jackson/HAL.
+
+## Question 12 — DELETE, PATCH et retour à la base
+
+**Prédictions avant exécution** :
+- `DELETE /data/fournisseurs/4` : `204 No Content` était prédit pour un fournisseur sans article ni bon.
+- `PATCH /data/fournisseurs/3` : `200 OK` avec le nouveau nom était prédit.
+
+**Observations** :
+- `DELETE /data/fournisseurs/4` : `500 Internal Server Error`. Le journal contient `delete from fournisseur where id=?`, puis `Could not write JSON: Cannot lazily initialize collection (no session)`. La suppression SQL a donc été exécutée, mais la réponse échoue pendant la sérialisation HAL hors contexte Hibernate.
+- `PATCH /data/fournisseurs/3` : `200 OK`, avec `nom: "Dubois & Fils RENOMME"`.
+- `GET /data/fournisseurs/4` : `404`, le fournisseur supprimé n'est plus trouvé.
+- Après remise à neuf, `mvn test` passe avec 7 tests verts.
+
+**Explication du DELETE** : l'envoi du `DELETE` atteint Hibernate, qui exécute la suppression du fournisseur sans contrainte référentielle dans ce cas, puis Spring Data REST tente de rendre une représentation de la ressource supprimée; la collection lazy `articles` est sérialisée après fermeture du contexte, d'où le `LazyInitializationException` transformé en `500`.
+
+**Pourquoi la création reste derrière le contrôleur** : la création d'article porte des validations, la référence unique, le rattachement au fournisseur et le contrat stable `/api/articles`. Spring Data REST expose directement les entités et ne garantit pas ces décisions ni les limites du DTO.
 
 TP 05
 
@@ -129,10 +202,10 @@ TP 05
 L'erreur s'affichant est "Schema validation: missing table [Fournisseur]".
 
 ## Question 6 : La première entité (suite)
-La correction se fait chez le propriétaire parce que c’est Fournisseur qui détermine comment les propriétés de l’objet incorporé Adresse sont mappées aux colonnes de sa table.
+La correction se fait chez le propriétaire parce que c'est Fournisseur qui détermine comment les propriétés de l'objet incorporé Adresse sont mappées aux colonnes de sa table.
 
 ## Question 7 : validate
-validate vérifie que le schéma correspond aux entités connues de l’unité de persistance : tables, colonnes et types, entre autres.
+validate vérifie que le schéma correspond aux entités connues de l'unité de persistance : tables, colonnes et types, entre autres.
 **Observation**: 
 - "DEBUG org.hibernate.SQL - select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
 Fournisseur[id=4, nom=Quincaillerie du Maine, ville=Le Mans]
@@ -141,16 +214,16 @@ false"
 - Avec table name = fournisseurs "Caused by: org.hibernate.tool.schema.spi.SchemaManagementException: Schema validation: wrong column type encountered in column [id] in table [article]; found [bigint (Types#BIGINT)], but expecting [varchar(255) (Types#VARCHAR)]"
 
 ## Question 9 : validate/update
-**Observation**: Hibernate a tenté des ALTER TABLE, MariaDB les a refusés faute de droit ALTER, mais l’application a quand même démarré et lu le fournisseur 4. Cela montre que les droits limités du compte app ont protégé le schéma ; avec un compte ayant le droit ALTER, ces modifications auraient pu être appliquées.
+**Observation**: Hibernate a tenté des ALTER TABLE, MariaDB les a refusés faute de droit ALTER, mais l'application a quand même démarré et lu le fournisseur 4. Cela montre que les droits limités du compte app ont protégé le schéma ; avec un compte ayant le droit ALTER, ces modifications auraient pu être appliquées.
 DEBUG org.hibernate.SQL - alter table if exists fournisseur modify column rue varchar(255)
 WARN  o.m.j.m.server.ErrorPacket - Error: 1142-42000: ALTER command denied to user 'app'@'172.18.0.1' for table `compta`.`fournisseur`
 
 ## Question 11 : Les portées
-**Observation**: Le contexte de persistance est l’ensemble des entités gérées par une session Hibernate, qui garantit une seule instance par entité et identifiant dans ce contexte. Ici, il dure le temps d’une transaction, puisque chaque appel à callInTransaction ouvre sa propre session, ensuite fermée.
+**Observation**: Le contexte de persistance est l'ensemble des entités gérées par une session Hibernate, qui garantit une seule instance par entité et identifiant dans ce contexte. Ici, il dure le temps d'une transaction, puisque chaque appel à callInTransaction ouvre sa propre session, ensuite fermée.
 
 ## Pour aller plus loin : 
 **Observation **: java.lang.IllegalArgumentException: Unknown entity type 'org.sebsy.compta.domain.Fournisseur'
-"validate ne l’a pas signalée parce que Fournisseur avait été retiré de managedClasses : Hibernate ne la considère alors pas comme une entité de cette unité et ne vérifie pas son mapping."
+"validate ne l'a pas signalée parce que Fournisseur avait été retiré de managedClasses : Hibernate ne la considère alors pas comme une entité de cette unité et ne vérifie pas son mapping."
 
 TP 06
 ## Question 2 : Transient
@@ -165,11 +238,11 @@ L'annotation de prixTtc est "@jakarta.persistence.Transient", ce qui signifie qu
 ## Question 3 : Prix
 Avec le champ prix en double et son annotation inchangée, Hibernate échoue au démarrage. La cause est :
 java.lang.IllegalArgumentException: scale has no meaning for SQL floating point types
-scale s’applique aux nombres décimaux, pas aux types flottants comme double.
+scale s'applique aux nombres décimaux, pas aux types flottants comme double.
 
 ## Question 7 : Délai/Bon
 "main" org.hibernate.PropertyAccessException: Null value was assigned to a property [class org.sebsy.compta.domain.Bon.delai] of primitive type: 'org.sebsy.compta.domain.Bon.delai' (setter)"
-c’est le bon numéro 7 qui provoque l’erreur : son delai vaut NULL en base, et un int primitif ne peut pas représenter NULL.
+c'est le bon numéro 7 qui provoque l'erreur : son delai vaut NULL en base, et un int primitif ne peut pas représenter NULL.
 
 ## Question 8 : Statut
 Erreur affichée : "Caused by: org.hibernate.tool.schema.spi.SchemaManagementException: Schema validation: wrong column type encountered in column [statut] in table [bon]; found [varchar (Types#VARCHAR)], but expecting [tinyint (Types#TINYINT)]"
@@ -191,7 +264,7 @@ TP 08
 ## Question 3 : Prédiction 
 En LAZY : find = 1 requête ; select a from Article a = 1 requête.
 Sans fetch (donc en EAGER, valeur par défaut de @ManyToOne) : find = 1 requête ; la requête JPQL = 4 requêtes prévues : 1 pour les articles et 3 pour leurs fournisseurs distincts.
-Mesures : LAZY : 1 requête pour find, 1 pour JPQL. EAGER : 1 pour find, 4 pour JPQL.
+Mesures : LAZY : 1 requête pour find, 1 pour JPQL. EAGER : 1 requête pour find, 4 pour JPQL.
 
 select a1_0.id,a1_0.actif,a1_0.designation,a1_0.id_fou,a1_0.prix,a1_0.ref from article a1_0
 select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
@@ -199,8 +272,8 @@ select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1
 select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
 
 ## Question 4 : Lazy
-L’article 1 est chargé dans une transaction. Le type du fournisseur est org.sebsy.compta.domain.Fournisseur$HibernateProxy.
-getFournisseur().getId() renvoie 1 et déclenche 0 requête : l’identifiant est déjà connu par le proxy.
+L'article 1 est chargé dans une transaction. Le type du fournisseur est org.sebsy.compta.domain.Fournisseur$HibernateProxy.
+getFournisseur().getId() renvoie 1 et déclenche 0 requête : l'identifiant est déjà connu par le proxy.
 getFournisseur().getNom() renvoie Française d'Imports et déclenche 1 requête : Hibernate charge alors le fournisseur.
 Après la fin de la transaction, appeler getNom() sur le fournisseur non chargé déclenche org.hibernate.LazyInitializationException :
 Could not initialize proxy [org.sebsy.compta.domain.Fournisseur#1] - no session

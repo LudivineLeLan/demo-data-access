@@ -1,0 +1,34 @@
+### Articles du fournisseur 3
+GET http://localhost:8080/api/fournisseurs/3/articles
+
+### Fournisseur inconnu
+GET http://localhost:8080/api/fournisseurs/99/articles
+
+### Article 1
+GET http://localhost:8080/api/articles/1
+
+### Page contractuelle
+GET http://localhost:8080/api/articles?page=0&size=3&sort=prix,desc
+
+### POST valide
+POST http://localhost:8080/api/articles
+Content-Type: application/json
+
+{
+  "ref": "D07",
+  "designation": "Niveau à bulle 60 cm",
+  "prix": 18.90,
+  "fournisseurId": 3
+}
+
+### POST invalide
+POST http://localhost:8080/api/articles
+Content-Type: application/json
+
+{
+  "ref": "",
+  "designation": "",
+  "prix": -1,
+  "fournisseurId": null
+}
+
