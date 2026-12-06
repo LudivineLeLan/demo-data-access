@@ -1,7 +1,7 @@
 package org.sebsy.compta.app;
 
 import org.sebsy.compta.dao.jdbc.BonDaoJdbc;
-import org.sebsy.compta.dao.jdbc.FournisseurDaoJdbc;
+import org.sebsy.compta.dao.jpa.FournisseurDaoJpa;
 import org.sebsy.compta.domain.Adresse;
 import org.sebsy.compta.domain.Fournisseur;
 
@@ -9,7 +9,7 @@ import java.sql.SQLException;
 
 public class EssaiFournisseurs {
     public static void main(String[] args) throws SQLException {
-        FournisseurDaoJdbc fournisseurs = new FournisseurDaoJdbc();
+        FournisseurDaoJpa fournisseurs = new FournisseurDaoJpa();
         BonDaoJdbc bons = new BonDaoJdbc();
 
         System.out.println("findAll().size() : " + fournisseurs.findAll().size());
