@@ -110,7 +110,7 @@ Pour vérifier le nom dérivé erroné `...OrderByPriceAsc`, Hibernate doit éch
 
 Après avoir remplacé `Prix` par `Price` dans `findByFournisseurIdOrderByPrixAsc`, puis avoir relancé l'application, la dernière ligne `Caused by` attendue est :
 
-```text
+```
 Caused by: org.springframework.data.mapping.PropertyReferenceException: No property 'price' found for type 'Article'; Did you mean 'prix'
 ```
 
@@ -254,26 +254,72 @@ Erreur affichée : "Caused by: org.hibernate.tool.schema.spi.SchemaManagementExc
 ## Question 9 : Objet-valeur
 Adresse est un objet-valeur car elle n'a pas d'identité propre et n'existe que via Fournisseur. Montant pourrait aussi être un @embeddable. 
 
-## Question 12 : Test
-Erreur : org.opentest4j.AssertionFailedError:
-expected: "org.sebsy.compta.domain.Article@fa02 (Article$HibernateProxy@151659dd)"
-but was: "org.sebsy.compta.domain.Article@fa02 (Article@77204651)"
+TP 07
 
-TP 08
+## Question 4 — Substitution JPA
 
-## Question 3 : Prédiction 
-En LAZY : find = 1 requête ; select a from Article a = 1 requête.
-Sans fetch (donc en EAGER, valeur par défaut de @ManyToOne) : find = 1 requête ; la requête JPQL = 4 requêtes prévues : 1 pour les articles et 3 pour leurs fournisseurs distincts.
-Mesures : LAZY : 1 requête pour find, 1 pour JPQL. EAGER : 1 requête pour find, 4 pour JPQL.
+Sortie d'`EssaiFournisseurs` avec `FournisseurDaoJpa` :
+findAll().size() : 4
+findById(2) : Optional[Fournisseur[id=2, nom=FDM SA, ville=Lille]]
+findById(999) : Optional.empty
+findByVille(Nantes) : [Fournisseur[id=1, nom=Française d'Imports, ville=Nantes]]
+creer : Fournisseur[id=14, nom=Peinture Express, ville=Nantes]
+renommer : true
+renommer(999, X) : false
+supprimer : true
+delai(1) : Optional[3]
+delai(7) : Optional.empty
 
-select a1_0.id,a1_0.actif,a1_0.designation,a1_0.id_fou,a1_0.prix,a1_0.ref from article a1_0
-select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
-select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
-select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
 
-## Question 4 : Lazy
-L'article 1 est chargé dans une transaction. Le type du fournisseur est org.sebsy.compta.domain.Fournisseur$HibernateProxy.
-getFournisseur().getId() renvoie 1 et déclenche 0 requête : l'identifiant est déjà connu par le proxy.
-getFournisseur().getNom() renvoie Française d'Imports et déclenche 1 requête : Hibernate charge alors le fournisseur.
-Après la fin de la transaction, appeler getNom() sur le fournisseur non chargé déclenche org.hibernate.LazyInitializationException :
-Could not initialize proxy [org.sebsy.compta.domain.Fournisseur#1] - no session
+La substitution modifie uniquement l'import et l'instanciation du fournisseur dans `EssaiFournisseurs`; le reste du programme est inchangé.
+
+## Question 5 — Échecs de la substitution
+
+Les deux implémentations passent `SubstitutionTest` avec une enveloppe `PersistenceFailure` pour les contraintes SQL et les échecs techniques.
+
+Sans enveloppe, la suppression du fournisseur 1 sous JPA sort sous la forme :
+
+
+jakarta.persistence.RollbackException
+Error while committing the transaction [could not execute statement ...]
+Caused by: org.hibernate.exception.ConstraintViolationException
+could not execute statement ... Cannot delete or update a parent row: a foreign key constraint fails (`compta`.`article`, CONSTRAINT `fk_article_fournisseur` FOREIGN KEY (`id_fou`) REFERENCES `fournisseur` (`id`))
+
+
+## Question 7 — Persist ou merge
+
+Mesures observées :
+
+persist neuf : INSERT dans fournisseur
+merge neuf : INSERT dans fournisseur, argument id=null, retourne id=16, même objet=false
+persist détaché : jakarta.persistence.EntityExistsException - Detached entity passed to persist: org.sebsy.compta.domain.Fournisseur
+merge détaché après setNom : SELECT puis UPDATE du fournisseur
+
+
+Règle : `persist` est réservé à un objet neuf qui ne porte pas encore d'identité persistante; `merge` recopie un objet détaché dans une instance gérée. Mauvais `persist` sur un objet neuf qui porte un id détaché produit une erreur/gestion coûteuse; mauvais `merge` sur un objet déjà géré peut faire une copie inutile et plusieurs accès SQL.
+
+## Question 8 — Dirty checking
+
+Les quatre états sont prouvés par `EtatsTest` : `TRANSIENT` n'est pas contenu et n'a pas d'id, `MANAGED` reçoit le `UPDATE` par setter, `DETACHED` ne produit aucun `UPDATE` hors transaction, `REMOVED` n'émet aucun `DELETE` avant commit puis voit sa ligne supprimée après commit.
+
+## Question 11 — Setter détaché
+
+Le setter sur l'objet détaché ne modifie rien en base. La correction dans une transaction modifie directement l'entité gérée; `merge` fonctionne dans une nouvelle transaction en recopiant l'état du détaché.
+
+La correction dans une transaction est préférable lorsqu'elle est possible, car elle utilise déjà l'identité gérée et évite le coût et la copie du `merge`.
+
+## Question 12 — Dirty checking et BigDecimal
+
+**Prédiction datée avant exécution — 2026-12-06 à 18:40** : les valeurs `74.990`, `74.99000` et `75.00` seront toutes comparées en fonction de leur valeur numérique. Seule `75.00` devrait produire un `UPDATE`, avec ou sans arrondi du setter, car les trois premières valeurs représentent toutes `74.99`.
+
+Mesures avec arrondi à deux décimales :
+74.990 -> 0 UPDATE
+74.99000 -> 0 UPDATE
+75.00 -> 1 UPDATE
+
+Mesures sans arrondi temporaire :
+
+74.990 -> 0 UPDATE
+74.99000 -> 0 UPDATE
+75.00 -> 1 UPDATE
+Hibernate compare les `BigDecimal` numériquement ici, pas via `BigDecimal.equals`, donc l'échelle supplémentaire ne déclenche pas de changement dès que la valeur reste `74.99`. La mesure avec arrondi reste le comportement attendu pour normaliser toute valeur à la colonne DECIMAL(7,2); le setter a été remis à `setScale(2, RoundingMode.HALF_UP)` à la fin.
