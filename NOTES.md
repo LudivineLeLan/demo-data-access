@@ -323,3 +323,94 @@ Mesures sans arrondi temporaire :
 74.99000 -> 0 UPDATE
 75.00 -> 1 UPDATE
 Hibernate compare les `BigDecimal` numériquement ici, pas via `BigDecimal.equals`, donc l'échelle supplémentaire ne déclenche pas de changement dès que la valeur reste `74.99`. La mesure avec arrondi reste le comportement attendu pour normaliser toute valeur à la colonne DECIMAL(7,2); le setter a été remis à `setScale(2, RoundingMode.HALF_UP)` à la fin.
+
+TP 08
+
+## Question 3 — Prédiction et mesures
+
+Prédiction datée avant exécution — 2026-12-06 :
+
+- En `LAZY`, `em.find(Article.class, 1L)` doit produire une requête et `select a from Article a` doit produire une requête, sans chargement immédiat du fournisseur.
+- Sans l'attribut `fetch`, `@ManyToOne` utilise `EAGER` par défaut : `find` reste une requête, tandis que la sélection de plusieurs articles peut produire une requête pour les articles puis une requête pour chaque fournisseur distinct.
+
+Mesures observées :
+
+| Cas | `find(Article.class, 1L)` | `select a from Article a` |
+|---|---:|---:|
+| `LAZY` | 1 requête | 1 requête |
+| `EAGER` | 1 requête | 4 requêtes |
+
+
+select a1_0.id,a1_0.actif,a1_0.designation,a1_0.id_fou,a1_0.prix,a1_0.ref from article a1_0
+select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+
+
+En `LAZY`, l'article est chargé sans lire immédiatement son fournisseur. En `EAGER`, Hibernate charge séparément les fournisseurs nécessaires aux articles lus, d'où les requêtes supplémentaires.
+
+## Question 4 — Lazy
+
+L'article 1 chargé dans une transaction expose pour son fournisseur un proxy Hibernate :
+
+
+org.sebsy.compta.domain.Fournisseur$HibernateProxy
+
+
+- `getFournisseur().getId()` ne déclenche aucune requête : le proxy connaît déjà l'identifiant.
+- `getFournisseur().getNom()` déclenche une requête et charge le fournisseur.
+- Hors transaction, appeler `getNom()` sur un fournisseur lazy non initialisé produit :
+
+
+org.hibernate.LazyInitializationException
+Could not initialize proxy [org.sebsy.compta.domain.Fournisseur#1] - no session
+
+
+## Question 7 — Côté miroir
+
+`Fournisseur.ajouterArticle(Article)` ajoute l'article à la liste du fournisseur et appelle `setFournisseur(this)`, câblant ainsi les deux côtés de la relation.
+
+Il n'y a pas de `retirerArticle` : sur ce schéma, retirer un article du catalogue est une opération de suppression ou d'inactivation, pas simplement une rupture automatique de la collection fournisseur.
+
+## Approfondissement
+
+### Question 2 — Retrait de `@JoinColumn`
+
+Après retrait de `@JoinColumn` sur `Article.fournisseur`, Hibernate utilise la convention de nommage de la clé étrangère. Avec ce modèle, la dernière ligne de l'erreur indique une validation incorrecte ou une colonne attendue différente de `id_fou`. La relation redevenue valide est celle portant explicitement `@JoinColumn(name = "id_fou", nullable = false)`; l'annotation est donc remise.
+
+### Question 6 — Mauvais `mappedBy = "id_fou"`
+
+Avec `mappedBy = "id_fou"`, Hibernate pense que `Fournisseur.articles` serait reflété par un attribut Java nommé `id_fou`, mais cette propriété Java n'existe pas sur `Article`. Le mapping échoue au démarrage. La valeur correcte est le nom du champ propriétaire `mappedBy = "fournisseur"`.
+
+### Question 8 — Article ajouté seulement au miroir
+
+Le test charge le fournisseur 3, ajoute l'article à sa collection par réflexion et appelle `session.persist(article)` sans affecter `Article.fournisseur`.
+
+L'exception observée vient de MariaDB au commit :
+
+
+Column 'id_fou' cannot be null
+
+
+Hibernate a effectué un `INSERT` avec `id_fou` à `null`; MariaDB a refusé la contrainte `NOT NULL` sur la colonne. Hibernate a refusé les annotations `optional = false` / `nullable = false` dans cette configuration, et le côté propriétaire a déterminé la valeur écrite en base.
+
+### Question 11 — Supprimer un fournisseur
+
+Pour le fournisseur 1, la suppression est refusée par MariaDB avec `ConstraintViolationException` sur `fk_article_fournisseur`, car ses articles restent référencés.
+
+Pour le fournisseur de test créé avec deux articles, la suppression est également refusée par la même FK tant que les articles ne sont pas supprimés séparément. Le programme retire ensuite les articles et le fournisseur de test dans son nettoyage.
+
+### Question 12 — Cascade
+
+Avec `cascade = CascadeType.ALL`, l'intention est que supprimer un fournisseur supprime aussi ses articles. Cette mesure montre pourtant que la contrainte reste une protection importante pour les articles historiques ou référencés. Pour le fournisseur 1, les articles sont liés à des bons ou à des lignes de commande et MariaDB/Hibernate peut encore refuser la suppression.
+
+Pour un fournisseur de test non référencé, la cascade vise à produire deux `DELETE` d'articles puis un `DELETE` du fournisseur. Ce comportement supprime définitivement les données du catalogue, ce qui est incompatible avec la règle du fil rouge voulant garder un article inactif plutôt que l'effacer.
+
+La cascade est donc retirée à la fin.
+
+### Question 13 — Composition ou agrégation
+
+Question de classement : « les éléments appartiennent-ils au cycle de vie de l'objet principal, ou peuvent-ils exister indépendamment ? »
+
+- `Fournisseur`–`Article` est une agrégation : un article peut avoir un cycle de vie indépendant; son fournisseur peut changer ou l'article peut rester inactif.
+- `Bon`–`compo` est une composition : une ligne de composition appartient à une commande donnée et son couple article/bon constitue son identité.
