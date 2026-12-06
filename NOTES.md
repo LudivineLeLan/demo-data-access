@@ -82,6 +82,41 @@ Lors de mon premier lancement réussi de `EssaiFournisseurs`, `creer` a renvoyé
 ## Question 12: L'injection
 **Observation**: la variante concaténée a renvoyé les 5 fournisseurs, tandis que byName avec PreparedStatement n’a trouvé aucun nom correspondant. La première a interprété l’entrée comme une condition SQL ; la seconde l’a traitée comme une simple valeur.
 
+TP 03
+
+## Question 5 : Prédiction
+
+Avant le lancement, `tous()` était prévu pour produire une seule requête SQL sans lecture du fournisseur : `findAllByOrderByRefAsc()` charge les 12 lignes d'article dans une seule requête, puis le mapping vers `ArticleDto` n'accède pas à `getFournisseur()`. Il ne devrait donc pas y avoir de N+1 dans cette première version.
+
+Après ajout du `join fetch`, une seule requête doit suffire : elle joint `article` à `fournisseur` dans le même SQL. Les 12 articles sont déterminés par les lignes de la base ; le join fetch supprime les chargements séparés du fournisseur.
+
+## Question 6 : requête
+
+La requête originale est remplacée par :
+
+```sql
+select distinct a1_0.id,a1_0.actif,a1_0.designation,a1_0.id_fou,a1_0.prix,a1_0.ref
+from article a1_0
+join fournisseur f1_0 on f1_0.id=a1_0.id_fou
+order by a1_0.ref
+```
+
+Cette requête charge les articles et leurs fournisseurs en une seule requête préparée. Dans une base où chaque article aurait son fournisseur chargé en "lazy", le join fetch évite une requête d'accès au fournisseur pour chaque article.
+
+Pour vérifier le nom dérivé erroné `...OrderByPriceAsc`, Hibernate doit échouer au démarrage avec une propriété inconnue `price` sur l'entité `Article`. La correction consiste à remettre `Prix` en `findByFournisseurIdOrderByPrixAsc`.
+
+
+### Étape 7 — Erreur `Price`
+
+Après avoir remplacé `Prix` par `Price` dans `findByFournisseurIdOrderByPrixAsc`, puis avoir relancé l'application, la dernière ligne `Caused by` attendue est :
+
+```text
+Caused by: org.springframework.data.mapping.PropertyReferenceException: No property 'price' found for type 'Article'; Did you mean 'prix'
+```
+
+Elle indique que Spring Data dérive le nom de la propriété Java depuis le nom de méthode et ne trouve aucune propriété anglaise `price` sur `Article`. La propriété correcte du domaine est `prix`. Le nom original a donc été remis.
+
+
 TP 05
 
 ## Question 1 : Le démarrage 

@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: "${DB_URL:jdbc:mariadb://localhost:3306/compta?useServerPrepStmts=true&connectionTimeZone=SERVER}"
+    username: "${DB_USER:app}"
+    password: "${DB_PASSWORD:app}"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
