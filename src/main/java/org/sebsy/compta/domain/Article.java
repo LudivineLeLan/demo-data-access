@@ -77,7 +77,8 @@ public class Article {
     }
 
     public void setPrix(BigDecimal prix) {
-        this.prix = Objects.requireNonNull(prix, "prix is mandatory");
+        this.prix = Objects.requireNonNull(prix, "prix is mandatory")
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     public String getDesignation() {
