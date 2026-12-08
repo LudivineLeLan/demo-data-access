@@ -421,3 +421,6 @@ TP 09
 ### Question 2 - Prédiction
 Sans `Serializable`, Hibernate devrait tout de même démarrer si sa version est supérieure à 6.2. 
 Test réalisé : Hibernate démarre bien sans Serializable. 
+
+### Question 6 - LigneId 
+LigneId n'est pas idéal pour un bon de commande neuf, car celui-ci n'a pas encore d'identifiant. 
