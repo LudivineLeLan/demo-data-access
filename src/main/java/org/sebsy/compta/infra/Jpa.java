@@ -3,6 +3,7 @@ package org.sebsy.compta.infra;
 import org.hibernate.SessionFactory;
 import org.hibernate.jpa.HibernatePersistenceConfiguration;
 import org.hibernate.tool.schema.Action;
+import org.hibernate.stat.Statistics;
 import org.sebsy.compta.domain.Article;
 import org.sebsy.compta.domain.Fournisseur;
 import org.sebsy.compta.domain.Bon;
@@ -31,5 +32,9 @@ public final class Jpa {
 
     public static void close() {
         FACTORY.close();
+    }
+
+    public static Statistics statistiques() {
+        return FACTORY.getStatistics();
     }
 }

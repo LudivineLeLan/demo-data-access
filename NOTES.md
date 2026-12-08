@@ -414,3 +414,10 @@ Question de classement : « les éléments appartiennent-ils au cycle de vie de 
 
 - `Fournisseur`–`Article` est une agrégation : un article peut avoir un cycle de vie indépendant; son fournisseur peut changer ou l'article peut rester inactif.
 - `Bon`–`compo` est une composition : une ligne de composition appartient à une commande donnée et son couple article/bon constitue son identité.
+
+
+TP 09 
+
+### Question 2 - Prédiction
+Sans `Serializable`, Hibernate devrait tout de même démarrer si sa version est supérieure à 6.2. 
+Test réalisé : Hibernate démarre bien sans Serializable. 
