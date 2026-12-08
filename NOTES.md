@@ -424,3 +424,11 @@ Test réalisé : Hibernate démarre bien sans Serializable.
 
 ### Question 6 - LigneId 
 LigneId n'est pas idéal pour un bon de commande neuf, car celui-ci n'a pas encore d'identifiant. 
+
+### Question 9 - Composition Test
+Le nombre de requêtes est de 7 :
+- 3 SELECT sur article : déclenchés par ajouterLigne(...) (Objects.equals(l.getArticle(), article)), qui initialise les proxys des articles 2, 3 et 9 obtenus via getReference(...) ; fournisseur (getReference(Fournisseur.class, 2L)) n'a pas déclenché de SELECT.
+
+- 1 INSERT dans bon : insertion du Bon (@GeneratedValue(strategy = GenerationType.IDENTITY)).
+
+- 3 INSERT dans compo : insertion en cascade des 3 Ligne (CascadeType.PERSIST sur Bon.lignes).

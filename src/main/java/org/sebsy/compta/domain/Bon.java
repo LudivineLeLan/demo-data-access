@@ -105,4 +105,16 @@ public class Bon {
     public int hashCode() {
         return Integer.hashCode(numero);
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public boolean getStatut() {
+        return false;
+    }
+
+    public boolean getDelai() {
+        return false;
+    }
 }
