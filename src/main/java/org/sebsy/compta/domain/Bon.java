@@ -110,11 +110,11 @@ public class Bon {
         return id;
     }
 
-    public boolean getStatut() {
-        return false;
+    public Statut getStatut() {
+        return statut;
     }
 
-    public boolean getDelai() {
-        return false;
+    public Integer getDelai() {
+        return delai;
     }
 }

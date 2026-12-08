@@ -6,7 +6,7 @@ import org.sebsy.compta.infra.Jpa;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CompositionTest {
 
@@ -21,7 +21,7 @@ class CompositionTest {
             Article article3 = session.getReference(Article.class, 3L);
             Article article9 = session.getReference(Article.class, 9L);
 
-            Bon bon = new Bon(99002, LocalDateTime.now(), fournisseur2);
+            Bon bon = new Bon(99012, LocalDateTime.now(), fournisseur2);
             bon.ajouterLigne(article2, 2);
             bon.ajouterLigne(article3, 1);
             bon.ajouterLigne(article9, 4);
@@ -67,7 +67,7 @@ class CompositionTest {
             Article article3 = session.getReference(Article.class, 3L);
             Article article9 = session.getReference(Article.class, 9L);
 
-            Bon bon = new Bon(99002, LocalDateTime.now(), fournisseur2);
+            Bon bon = new Bon(99015, LocalDateTime.now(), fournisseur2);
             bon.ajouterLigne(article2, 2);
             bon.ajouterLigne(article3, 1);
             bon.ajouterLigne(article9, 4);
@@ -87,7 +87,7 @@ class CompositionTest {
                 bonRecharge.retirerLigne(ligneARetirer);
             });
 
-            // 2. Vérifier que ligne a disparu
+            // 2. Vérifier que la ligne a disparu de compo
             Jpa.factory().runInTransaction(session -> {
                 Long nbLignesRestantes = session.createQuery(
                                 "select count(l) from Ligne l where l.bon.id = :bonId",
@@ -109,26 +109,26 @@ class CompositionTest {
             }
         }
     }
+
     @Test
     void doublonArticle() {
         var stats = Jpa.factory().getStatistics();
         stats.clear();
 
-        Jpa.factory().runInTransaction(session -> {
+        assertThatThrownBy(() -> Jpa.factory().runInTransaction(session -> {
             Fournisseur fournisseur2 = session.getReference(Fournisseur.class, 2L);
             Article article2 = session.getReference(Article.class, 2L);
 
-            Bon bon = new Bon(99003, LocalDateTime.now(), fournisseur2);
+            Bon bon = new Bon(99014, LocalDateTime.now(), fournisseur2);
             bon.ajouterLigne(article2, 1);
-
-            assertThatThrownBy(() -> bon.ajouterLigne(article2, 2))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("Article déjà présent");
+            bon.ajouterLigne(article2, 2);
 
             session.persist(bon);
-        });
+        }))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Article déjà présent");
 
-        // Vérifie qu'aucune insertion n'a eu lieu (protection métier en mémoire avant la base)
+        // La protection métier en mémoire bloque avant toute insertion en base
         assertThat(stats.getEntityInsertCount()).isEqualTo(0L);
     }
 
@@ -138,28 +138,29 @@ class CompositionTest {
             Fournisseur fournisseur2 = session.getReference(Fournisseur.class, 2L);
             Article article2 = session.getReference(Article.class, 2L);
 
-            Bon bon = new Bon(99004, LocalDateTime.now(), fournisseur2);
+            Bon bon = new Bon(99013, LocalDateTime.now(), fournisseur2);
             bon.ajouterLigne(article2, 1);
             session.persist(bon);
             return bon;
         });
 
         try {
-            // 1. Tentative de livraison sur un bon BROUILLON
+            // 1. Sur un bon BROUILLON : livraison refusée
             Jpa.factory().runInTransaction(session -> {
                 Bon bon = session.find(Bon.class, bonCree.getId());
                 assertThatThrownBy(() -> bon.livrer(3))
                         .isInstanceOf(IllegalStateException.class);
+                assertThat(bon.getStatut()).isEqualTo(Statut.BROUILLON);
             });
 
-            // 2. Validation puis livraison
+            // 2. Après valider() : livraison acceptée
             Jpa.factory().runInTransaction(session -> {
                 Bon bon = session.find(Bon.class, bonCree.getId());
                 bon.valider();
                 bon.livrer(3);
             });
 
-            // 3. Relecture pour confirmer l'état en base
+            // 3. Relecture en base : statut LIVRE et délai enregistré
             Jpa.factory().runInTransaction(session -> {
                 Bon relu = session.find(Bon.class, bonCree.getId());
                 assertThat(relu.getStatut()).isEqualTo(Statut.LIVRE);

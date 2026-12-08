@@ -428,7 +428,24 @@ LigneId n'est pas idéal pour un bon de commande neuf, car celui-ci n'a pas enco
 ### Question 9 - Composition Test
 Le nombre de requêtes est de 7 :
 - 3 SELECT sur article : déclenchés par ajouterLigne(...) (Objects.equals(l.getArticle(), article)), qui initialise les proxys des articles 2, 3 et 9 obtenus via getReference(...) ; fournisseur (getReference(Fournisseur.class, 2L)) n'a pas déclenché de SELECT.
-
 - 1 INSERT dans bon : insertion du Bon (@GeneratedValue(strategy = GenerationType.IDENTITY)).
-
 - 3 INSERT dans compo : insertion en cascade des 3 Ligne (CascadeType.PERSIST sur Bon.lignes).
+
+### Approfondissement - Question 2
+"Primary key classes are no longer required to be public and serializable."
+
+### Approfondissement - Question 4 
+
+- Avec `@MapsId("id_art")` :
+    `org.hibernate.AnnotationException: Identifier field 'id_art' named in '@MapsId' does not exist in entity 'org.sebsy.compta.domain.Ligne'` (via `java.lang.ExceptionInInitializerError` lors de l'initialisation de `FournisseurDaoJpa`)
+   - *Explication* : `@MapsId` attend le nom de l'attribut du composant de la clé `articleId` dans `LigneId` et non le nom de la colonne SQL (`id_art`).
+
+- Sans les deux `@MapsId` :
+ `jakarta.persistence.PersistenceException: Unable to build Hibernate SessionFactory  [persistence unit: compta]` (via `java.lang.ExceptionInInitializerError` lors de l'initialisation de `FournisseurDaoJpa`)
+   - *Explication* : Sans `@MapsId`, Hibernate ne peut pas associer les clés étrangères `article` et `bon` aux champs de la clé `LigneId` et échoue à construire la `SessionFactory`.
+  
+### Approfondissement - Question 9 
+Voir réponse donée plus haut
+
+### Approfondissement - Question 11
+CascadeType.REMOVE supprime les lignes uniquement lorsque l'entité parente Bon est supprimée, tandis que orphanRemoval = true supprime également en base toute Ligne retirée de la collection lignes d'un Bon géré.
