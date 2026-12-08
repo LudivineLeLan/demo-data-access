@@ -52,6 +52,10 @@ public class Ligne {
         return bon;
     }
 
+    public void setBon(Bon bon) {
+        this.bon = bon;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -64,4 +68,11 @@ public class Ligne {
     public int hashCode() {
         return Objects.hash(article, bon);
     }
+
+    Ligne(Article article, Bon bon, int quantite) {
+        this.article = Objects.requireNonNull(article, "article est obligatoire");
+        this.bon = Objects.requireNonNull(bon, "bon est obligatoire");
+        setQuantite(quantite);
+    }
 }
+
