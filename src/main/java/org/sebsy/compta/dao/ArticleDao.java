@@ -1,6 +1,8 @@
 package org.sebsy.compta.dao;
 
 import org.sebsy.compta.domain.Article;
+import org.sebsy.compta.dto.ArticleVue;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +18,8 @@ public interface ArticleDao {
 
     /** Items whose price is strictly greater than the given threshold, dearest first. */
     List<Article> plusCherQue(BigDecimal seuil);
+
+    List<ArticleVue> catalogue(int page, int taille);
 
     Article creer(Article article, long idFournisseur);
 

@@ -473,3 +473,14 @@ Il y aura des doublons pour les bons 2, 3, 4 et 5.
 La première requête retourne des entités `Bon`. Hibernate élimine automatiquement les doublons d'entités dans le résultat lorsqu'une jointure vers une collection est utilisée.
 
 La deuxième requête retourne des valeurs scalaires (`numero`). Les doublons sont conservés, car Hibernate ne déduplique pas les valeurs simples.
+
+### Question 6 - ArticleVue
+**SQL généré :**
+select a1_0.ref, a1_0.designation, a1_0.prix, f1_0.nom
+from article a1_0
+join fournisseur f1_0 on f1_0.id = a1_0.id_fou
+where a1_0.actif = true
+order by a1_0.ref
+limit ?,?
+
+Même résultat sans `new`, en conservant `ArticleVue.class` comme type de résultat.

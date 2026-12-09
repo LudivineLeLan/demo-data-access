@@ -7,6 +7,7 @@ import org.sebsy.compta.dao.PersistenceFailure;
 import org.sebsy.compta.domain.Article;
 import org.sebsy.compta.domain.Fournisseur;
 import org.sebsy.compta.infra.Jpa;
+import org.sebsy.compta.dto.ArticleVue;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -93,6 +94,29 @@ public class ArticleDaoJpa implements ArticleDao {
                 Optional.ofNullable(
                         session.createQuery("select avg(a.prix) from Article a", BigDecimal.class)
                                 .getSingleResult())
+        ));
+    }
+
+    @Override
+    public List<ArticleVue> catalogue(int page, int taille) {
+        return entoure(() -> factory.callInTransaction(session ->
+                session.createQuery(
+                                """
+                                select new org.sebsy.compta.dto.ArticleVue(
+                                    a.ref,
+                                    a.designation,
+                                    a.prix,
+                                    a.fournisseur.nom
+                                )
+                                from Article a
+                                where a.actif = true
+                                order by a.ref
+                                """,
+                                ArticleVue.class
+                        )
+                        .setFirstResult(page * taille)
+                        .setMaxResults(taille)
+                        .getResultList()
         ));
     }
 
