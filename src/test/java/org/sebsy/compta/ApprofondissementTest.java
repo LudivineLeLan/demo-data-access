@@ -7,6 +7,8 @@ import org.sebsy.compta.domain.Article;
 import org.sebsy.compta.domain.Bon;
 import org.sebsy.compta.domain.Fournisseur;
 import org.sebsy.compta.infra.Jpa;
+import org.sebsy.compta.dao.jpa.ArticleDaoJpa;
+import org.sebsy.compta.dto.ArticleVue;
 
 import java.util.List;
 
@@ -130,4 +132,51 @@ class ApprofondissementTest {
                             + exception.getMessage());
                 });
     }
+
+    @Test
+    void ProjectionsEtChargement() {
+
+        ArticleDaoJpa dao = new ArticleDaoJpa();
+
+        // A : lecture avec projection DTO
+        Jpa.statistiques().clear();
+
+        List<ArticleVue> articlesDto = dao.catalogue(0, 10);
+
+        long requetesProjection =
+                Jpa.statistiques().getPrepareStatementCount();
+
+        System.out.println("Projection DTO : " + articlesDto.size() + " articles");
+        System.out.println("Requêtes SQL avec projection : " + requetesProjection);
+
+        // B : lecture des entités et accès aux fournisseurs
+        Jpa.statistiques().clear();
+
+        List<String> nomsFournisseurs = Jpa.factory().callInTransaction(session -> {
+
+            List<Article> articles = session.createQuery(
+                            """
+                            select a
+                            from Article a
+                            where a.actif = true
+                            order by a.ref
+                            """,
+                            Article.class
+                    )
+                    .setMaxResults(10)
+                    .getResultList();
+
+            return articles.stream()
+                    .map(article -> article.getFournisseur().getNom())
+                    .toList();
+        });
+
+        long requetesEntites =
+                Jpa.statistiques().getPrepareStatementCount();
+
+        System.out.println("Entités : " + nomsFournisseurs.size() + " articles");
+        System.out.println("Noms des fournisseurs : " + nomsFournisseurs);
+        System.out.println("Requêtes SQL avec entités : " + requetesEntites);
+    }
+
 }

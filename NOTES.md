@@ -544,3 +544,28 @@ join b.lignes l
 where l.quantite > 10
 
 L'exception est levée pendant l'analyse et la validation de la requête par Hibernate, avant son exécution en SQL.
+
+### Approfondissement - Partie 3
+Deux méthodes ont été comparées pour récupérer les 10 premiers articles actifs.
+
+Méthode A : projection avec catalogue(0, 10)
+
+Nombre de requêtes SQL : 1.
+
+Hibernate récupère directement les données nécessaires grâce à une jointure entre article et fournisseur.
+
+Le résultat est construit sous forme de DTO ArticleVue, sans charger les entités complètes.
+
+Méthode B : chargement des entités puis accès à getFournisseur().getNom()
+
+Nombre de requêtes SQL : 4.
+
+1 requête pour récupérer les 10 articles.
+
+3 requêtes supplémentaires pour charger les 3 fournisseurs distincts.
+
+Explication :
+
+La relation entre Article et Fournisseur utilise FetchType.LAZY. Les fournisseurs sont donc chargés uniquement lorsqu'on accède à leurs propriétés.
+
+Hibernate utilise le contexte de persistance pour éviter de charger plusieurs fois un même fournisseur dans une transaction. Les 10 articles étant associés à seulement 3 fournisseurs distincts, 3 requêtes supplémentaires sont exécutées, et non 10.
