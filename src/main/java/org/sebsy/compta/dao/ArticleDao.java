@@ -2,6 +2,7 @@ package org.sebsy.compta.dao;
 
 import org.sebsy.compta.domain.Article;
 import org.sebsy.compta.dto.ArticleVue;
+import org.sebsy.compta.dto.TotalBon;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -20,6 +21,8 @@ public interface ArticleDao {
     List<Article> plusCherQue(BigDecimal seuil);
 
     List<ArticleVue> catalogue(int page, int taille);
+
+    List<TotalBon> tableauDeBord();
 
     Article creer(Article article, long idFournisseur);
 

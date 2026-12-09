@@ -8,6 +8,7 @@ import org.sebsy.compta.domain.Article;
 import org.sebsy.compta.domain.Fournisseur;
 import org.sebsy.compta.infra.Jpa;
 import org.sebsy.compta.dto.ArticleVue;
+import org.sebsy.compta.dto.TotalBon;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -117,6 +118,27 @@ public class ArticleDaoJpa implements ArticleDao {
                         .setFirstResult(page * taille)
                         .setMaxResults(taille)
                         .getResultList()
+        ));
+    }
+
+    @Override
+    public List<TotalBon> tableauDeBord() {
+        return entoure(() -> factory.callInTransaction(session ->
+                session.createQuery(
+                        """
+                        select new org.sebsy.compta.dto.TotalBon(
+                            b.numero,
+                            b.fournisseur.nom,
+                            count(l),
+                            sum(l.quantite * l.article.prix)
+                        )
+                        from Bon b
+                        join b.lignes l
+                        group by b.id, b.numero, b.fournisseur.nom
+                        order by sum(l.quantite * l.article.prix) desc
+                        """,
+                        TotalBon.class
+                ).getResultList()
         ));
     }
 
