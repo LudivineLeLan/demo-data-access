@@ -484,3 +484,63 @@ order by a1_0.ref
 limit ?,?
 
 Même résultat sans `new`, en conservant `ArticleVue.class` comme type de résultat.
+
+### Approfondissement - Partie 2
+Question 2 : Navigation dans les chemins
+
+Navigation vers a.fournisseur.id
+
+SQL généré : accès direct à la colonne id_fou de la table article.
+
+Nombre de jointures : 0.
+
+Explication : l'identifiant du fournisseur est directement stocké dans la table article. Hibernate n'a donc pas besoin de joindre la table fournisseur.
+
+Navigation vers a.fournisseur.adresse.ville
+
+SQL généré : jointure entre article et fournisseur.
+
+Nombre de jointures : 1.
+
+Explication : Hibernate doit accéder à la table fournisseur pour récupérer la ville. L'adresse est un objet embarqué (@Embedded) dont les propriétés sont stockées directement dans cette table. Aucune jointure supplémentaire n'est nécessaire.
+
+Question 3 : Fournisseurs sans article
+
+Requête JPQL :
+
+select f
+from Fournisseur f
+where f.articles is empty
+
+SQL généré : utilisation de NOT EXISTS avec une sous-requête sur la table article.
+
+Résultat : un fournisseur sans article, Quincaillerie du Maine, situé au Mans (ID 4).
+
+Explication : IS EMPTY permet de vérifier qu'une collection ne contient aucun élément. Hibernate traduit cette condition en NOT EXISTS en SQL.
+
+Question 5 : Navigation directe dans une collection
+
+Requête JPQL incorrecte :
+
+select b
+from Bon b
+where b.lignes.quantite > 10
+
+Exception obtenue :
+
+Type : java.lang.IllegalArgumentException
+
+Cause : org.hibernate.query.PathException
+
+Message : Plural path ... lignes refers to a collection and so element attribute 'quantite' may not be referenced directly (use element() function).
+
+Explication : lignes est une collection de Ligne. Il n'est pas possible d'accéder directement à la propriété quantite depuis une collection. Il faut utiliser une jointure explicite pour accéder aux propriétés de chaque élément.
+
+Requête correcte :
+
+select b
+from Bon b
+join b.lignes l
+where l.quantite > 10
+
+L'exception est levée pendant l'analyse et la validation de la requête par Hibernate, avant son exécution en SQL.
