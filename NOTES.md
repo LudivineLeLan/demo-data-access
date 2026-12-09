@@ -449,3 +449,11 @@ Voir réponse donée plus haut
 
 ### Approfondissement - Question 11
 CascadeType.REMOVE supprime les lignes uniquement lorsque l'entité parente Bon est supprimée, tandis que orphanRemoval = true supprime également en base toute Ligne retirée de la collection lignes d'un Bon géré.
+
+TP 10 
+
+### Question 3 - Requêtes
+2 requêtes sont envoyées:
+- select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+- insert into article (actif,designation,id_fou,prix,ref) values (?,?,?,?,?)
+  Je conserve la première version car elle utilise la méthode métier ajouterArticle() du fournisseur. Celle-ci met à jour les deux côtés de l'association entre Fournisseur et Article, ce qui garantit la cohérence du modèle objet.
