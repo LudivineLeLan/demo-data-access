@@ -84,6 +84,9 @@ public class Article {
     public String getDesignation() {
         return designation;
     }
+    public void setDesignation(String designation) {
+        this.designation = designation;
+    }
 
     public boolean isActif() {
         return actif;

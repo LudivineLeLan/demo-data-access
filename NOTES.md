@@ -569,3 +569,16 @@ Explication :
 La relation entre Article et Fournisseur utilise FetchType.LAZY. Les fournisseurs sont donc chargés uniquement lorsqu'on accède à leurs propriétés.
 
 Hibernate utilise le contexte de persistance pour éviter de charger plusieurs fois un même fournisseur dans une transaction. Les 10 articles étant associés à seulement 3 fournisseurs distincts, 3 requêtes supplémentaires sont exécutées, et non 10.
+
+### Approfondissement - Partie 4
+Une mise à jour JPQL en masse modifie directement la base de données, sans actualiser les entités déjà chargées en mémoire.
+
+Dans le test, le prix de l'article 1 reste à 74,99 € en mémoire alors que la base le passe à 56,24 € (-25 %).
+
+Si on modifie ensuite la désignation, Hibernate peut réécrire l'ancien prix lors du commit à cause du dirty checking.
+
+Correction : appeler session.refresh(article) après l'UPDATE JPQL. Cette méthode recharge l'entité depuis la base. Le prix actualisé (56,24 €) est alors conservé après le commit.
+
+refresh() : recharge une entité depuis la base.
+
+clear() : détache toutes les entités du contexte de persistance.

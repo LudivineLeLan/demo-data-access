@@ -9,6 +9,9 @@ import org.sebsy.compta.domain.Fournisseur;
 import org.sebsy.compta.infra.Jpa;
 import org.sebsy.compta.dao.jpa.ArticleDaoJpa;
 import org.sebsy.compta.dto.ArticleVue;
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import java.util.List;
 
@@ -177,6 +180,93 @@ class ApprofondissementTest {
         System.out.println("Entités : " + nomsFournisseurs.size() + " articles");
         System.out.println("Noms des fournisseurs : " + nomsFournisseurs);
         System.out.println("Requêtes SQL avec entités : " + requetesEntites);
+    }
+
+    @Test
+    void miseAJourEtPersistance() {
+
+        // Sauvegarde des prix d'origine de tous les articles.
+        Map<Long, BigDecimal> prixOrigine = Jpa.factory().callInTransaction(session ->
+                session.createQuery(
+                                "select a.id, a.prix from Article a",
+                                Object[].class
+                        ).getResultList().stream()
+                        .collect(Collectors.toMap(
+                                ligne -> (Long) ligne[0],
+                                ligne -> (BigDecimal) ligne[1]
+                        ))
+        );
+
+        // Sauvegarde de la désignation de l'article 1.
+        String designationOrigine = Jpa.factory().callInTransaction(session -> {
+            Article article = session.find(Article.class, 1L);
+            return article.getDesignation();
+        });
+
+        try {
+            // Les trois opérations demandées dans une seule transaction.
+            Jpa.factory().callInTransaction(session -> {
+
+                // 1. Charger l'article 1.
+                Article article = session.find(Article.class, 1L);
+
+                System.out.println("Prix initial en mémoire : " + article.getPrix());
+
+                // 2. Mise à jour en masse de tous les articles Perceuse.
+                int nombreModifie = session.createQuery(
+                        """
+                        update Article a
+                        set a.prix = a.prix * 0.75
+                        where a.designation like '%Perceuse%'
+                        """
+                ).executeUpdate();
+
+                System.out.println("Articles modifiés en base : " + nombreModifie);
+
+                // Le prix en mémoire n'a pas encore été actualisé.
+                System.out.println("Prix en mémoire après UPDATE JPQL : " + article.getPrix());
+
+// Recharger les valeurs depuis la base de données.
+                session.refresh(article);
+
+                System.out.println("Prix après refresh() : " + article.getPrix());
+
+// Modifier la désignation après actualisation.
+                article.setDesignation(article.getDesignation() + " - TEST");
+
+                return null;
+            });
+
+            // Après le commit, on ouvre une nouvelle transaction.
+            BigDecimal prixApresCommit = Jpa.factory().callInTransaction(session -> {
+                Article article = session.find(Article.class, 1L);
+                return article.getPrix();
+            });
+
+            System.out.println("Prix relu après commit : " + prixApresCommit);
+
+        } finally {
+            // Restauration des prix d'origine.
+            Jpa.factory().callInTransaction(session -> {
+
+                for (Map.Entry<Long, BigDecimal> entree : prixOrigine.entrySet()) {
+                    session.createQuery(
+                                    "update Article a set a.prix = :prix where a.id = :id"
+                            )
+                            .setParameter("prix", entree.getValue())
+                            .setParameter("id", entree.getKey())
+                            .executeUpdate();
+                }
+
+                // Restauration de la désignation d'origine.
+                Article article = session.find(Article.class, 1L);
+                article.setDesignation(designationOrigine);
+
+                return null;
+            });
+
+            System.out.println("Prix et désignation d'origine restaurés.");
+        }
     }
 
 }
