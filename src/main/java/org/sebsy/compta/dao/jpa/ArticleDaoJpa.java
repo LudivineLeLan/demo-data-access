@@ -67,7 +67,7 @@ public class ArticleDaoJpa implements ArticleDao {
             Fournisseur fournisseur =
                     session.getReference(Fournisseur.class, idFournisseur);
 
-            article.setFournisseur(fournisseur);
+            fournisseur.ajouterArticle(article);
 
             session.persist(article);
 

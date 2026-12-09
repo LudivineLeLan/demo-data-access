@@ -457,3 +457,19 @@ TP 10
 - select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
 - insert into article (actif,designation,id_fou,prix,ref) values (?,?,?,?,?)
   Je conserve la première version car elle utilise la méthode métier ajouterArticle() du fournisseur. Celle-ci met à jour les deux côtés de l'association entre Fournisseur et Article, ce qui garantit la cohérence du modèle objet.
+
+### Question 4 - éléments sans "distinct"
+Prédiction: 9 résultats pour chacune des deux requêtes.
+La jointure associe chaque bon à ses lignes. La condition `l.quantite > 10` conserve chaque ligne qui respecte ce critère. Plusieurs lignes d'un même bon peuvent donc correspondre à la condition et produire plusieurs occurrences du même bon dans le résultat.
+Il y aura des doublons pour les bons 2, 3, 4 et 5.
+
+**Résultats obtenus :**
+
+- `select b from Bon b join b.lignes l where l.quantite > 10` : 4 résultats.
+- `select b.numero from Bon b join b.lignes l where l.quantite > 10` : 9 résultats.
+
+**Explication de l'écart :**
+
+La première requête retourne des entités `Bon`. Hibernate élimine automatiquement les doublons d'entités dans le résultat lorsqu'une jointure vers une collection est utilisée.
+
+La deuxième requête retourne des valeurs scalaires (`numero`). Les doublons sont conservés, car Hibernate ne déduplique pas les valeurs simples.
