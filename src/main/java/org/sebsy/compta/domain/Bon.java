@@ -3,6 +3,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -94,6 +96,16 @@ public class Bon {
 
     public int getNumero() {
         return numero;
+    }
+
+    public LocalDateTime getDateCommande() {
+        return dateCommande;
+    }
+
+    public BigDecimal getMontant() {
+        return lignes.stream()
+                .map(Ligne::getMontant)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override

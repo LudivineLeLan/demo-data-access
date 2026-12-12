@@ -44,6 +44,10 @@ public class Ligne {
         }
         this.quantite = quantite;
     }
+
+    public int getQuantite() {
+        return quantite;
+    }
     public Article getArticle() {
         return article;
     }
