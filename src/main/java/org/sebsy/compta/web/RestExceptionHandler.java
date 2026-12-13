@@ -2,6 +2,7 @@ package org.sebsy.compta.web;
 
 import org.sebsy.compta.service.Conflit;
 import org.sebsy.compta.service.Introuvable;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -51,5 +52,12 @@ public class RestExceptionHandler {
         problem.setProperty("champs", champs);
 
         return problem;
+    }
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ProblemDetail gererProprieteInconnue(PropertyReferenceException exception) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                exception.getMessage()
+        );
     }
 }

@@ -3,6 +3,9 @@ package org.sebsy.compta.web;
 
 import org.sebsy.compta.dto.BonDto;
 import org.sebsy.compta.service.BonService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,5 +38,13 @@ public class BonController {
     public ResponseEntity<BonDto> creer(@Valid @RequestBody NouveauBon nouveauBon) {
         BonDto bonDto = bons.creer(nouveauBon);
         return ResponseEntity.created(URI.create("/api/bons/" + bonDto.numero())).body(bonDto);
+    }
+
+    @GetMapping("/fournisseurs/{id}/bons")
+    public Page<BonDto> trouverParFournisseur(
+            @PathVariable Long id,
+            @PageableDefault(size = 20) Pageable pageable
+    ) {
+        return bons.trouverParFournisseur(id, pageable);
     }
 }

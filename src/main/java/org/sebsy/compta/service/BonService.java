@@ -9,8 +9,10 @@ import org.sebsy.compta.dto.LigneDto;
 import org.sebsy.compta.repo.ArticleRepository;
 import org.sebsy.compta.repo.BonRepository;
 import org.sebsy.compta.repo.FournisseurRepository;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Pageable;
 
 @Service
 @Transactional(readOnly = true)
@@ -82,4 +84,13 @@ public class BonService {
         }
         Bon sauvegarde = bons.save(bon);
         return versDto(sauvegarde);    }
+
+    public Page<BonDto> trouverParFournisseur(Long fournisseurId, Pageable pageable) {
+        if (!fournisseurs.existsById(fournisseurId)) {
+            throw new Introuvable("Fournisseur " + fournisseurId + " introuvable");
+        }
+
+        return bons.findByFournisseurId(fournisseurId, pageable)
+                .map(this::versDto);
+    }
 }
