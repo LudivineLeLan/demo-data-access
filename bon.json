@@ -1,0 +1,14 @@
+
+{
+  "fournisseurId": 3,
+  "lignes": [
+    {
+      "articleId": 6,
+      "quantite": 20
+    },
+    {
+      "articleId": 8,
+      "quantite": 2
+    }
+  ]
+}

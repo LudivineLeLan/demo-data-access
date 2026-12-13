@@ -582,3 +582,22 @@ Correction : appeler session.refresh(article) après l'UPDATE JPQL. Cette métho
 refresh() : recharge une entité depuis la base.
 
 clear() : détache toutes les entités du contexte de persistance.
+
+### Projet - Approfondissement
+**Prédiction :** les quatre requêtes étant exécutées simultanément, je m'attends à ce que plusieurs calculent le même prochain numéro. Certaines créations devraient donc échouer à cause de la contrainte d'unicité en base.
+
+**Observation :** 
+
+Requête 1 : HTTP 201
+Requête 2 : HTTP 201
+Requête 3 : HTTP 201
+Requête 4 : HTTP 409
+Duplicate entry '9' for key 'uq_bon_numero'
+
+Lors de quatre créations simultanées, plusieurs requêtes peuvent calculer le même prochain numéro avec `dernierNumero() + 1`.
+
+La contrainte d'unicité `uq_bon_numero` en base empêche l'insertion de deux bons ayant le même numéro. MariaDB déclenche alors une erreur `Duplicate entry`, convertie par Spring en `DataIntegrityViolationException`.
+
+Un handler dans `RestExceptionHandler` intercepte cette exception et renvoie un HTTP 409 Conflict, indiquant au client qu'il peut réessayer.
+
+Résultat d'un test : 3 réponses HTTP 201 et 1 réponse HTTP 409.

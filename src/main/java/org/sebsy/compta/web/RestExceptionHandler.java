@@ -2,6 +2,7 @@ package org.sebsy.compta.web;
 
 import org.sebsy.compta.service.Conflit;
 import org.sebsy.compta.service.Introuvable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -58,6 +59,13 @@ public class RestExceptionHandler {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 exception.getMessage()
+        );
+    }
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail gererViolationIntegrite(DataIntegrityViolationException exception) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                "Le numéro de bon est déjà utilisé. Veuillez réessayer."
         );
     }
 }

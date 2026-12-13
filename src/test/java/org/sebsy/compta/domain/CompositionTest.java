@@ -2,6 +2,7 @@ package org.sebsy.compta.domain;
 
 import org.junit.jupiter.api.Test;
 import org.sebsy.compta.infra.Jpa;
+import org.sebsy.compta.service.Conflit;
 
 import java.time.LocalDateTime;
 
@@ -125,7 +126,7 @@ class CompositionTest {
 
             session.persist(bon);
         }))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(Conflit.class)
                 .hasMessageContaining("Article déjà présent");
 
         // La protection métier en mémoire bloque avant toute insertion en base
