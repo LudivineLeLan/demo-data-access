@@ -3,6 +3,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.*;
+import org.sebsy.compta.service.Conflit;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -32,7 +33,7 @@ public class Bon {
         boolean dejaPresente = lignes.stream()
                 .anyMatch(l -> Objects.equals(l.getArticle(), article));
         if (dejaPresente) {
-            throw new IllegalArgumentException("Article déjà présent dans le bon : " + article.getRef());
+            throw new Conflit("Article déjà présent dans le bon : " + article.getRef());
         }
         Ligne ligne = new Ligne(article, this, quantite);
         lignes.add(ligne);
